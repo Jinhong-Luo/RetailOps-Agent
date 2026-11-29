@@ -44,8 +44,8 @@ async def build():
 
 class Delivery(Meter):
     """直接交付或按当前用户状态送达一次；所有模型回包仍由同一台账核验。"""
-    def __init__(self, stage, folder, arm, page, cap=None):
-        super().__init__(ledger(stage),folder,ANSWER,"medium",cap=cap,retry_route=True)
+    def __init__(self, stage, folder, arm, page, cap=None, budget=None):
+        super().__init__(budget if budget is not None else ledger(stage),folder,ANSWER,"medium",cap=cap,retry_route=True)
         self.arm,self.page,self.sent=arm,page,False
 
     async def handle_async_request(self,request):

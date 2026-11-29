@@ -45,9 +45,10 @@ def bridge(run, model, port):
     load_env()
     node_bin = Path.home() / ".nvm/versions/node/v24.21.0/bin"
     executable = Path(os.environ.get("RETAILOPS_CODEX_BIN",node_bin/"codex"))
+    proxy = "http://127.0.0.1:"+str(int(os.environ.get("RETAILOPS_LOOPBACK_PROXY_PORT","17893")))
     env = dict(os.environ, PATH=str(node_bin) + ":" + os.environ["PATH"],
-               RETAILOPS_BRIDGE_MODEL=model, HTTPS_PROXY="http://127.0.0.1:17893",
-               HTTP_PROXY="http://127.0.0.1:17893", NO_PROXY="127.0.0.1,localhost")
+               RETAILOPS_BRIDGE_MODEL=model, HTTPS_PROXY=proxy,
+               HTTP_PROXY=proxy, NO_PROXY="127.0.0.1,localhost")
     url = f"http://127.0.0.1:{port}"
     with (run / (model + ".log")).open("a") as log:
         proc = subprocess.Popen(["python3", str(ROOT/"model_bridge/codex_bridge.py"),
