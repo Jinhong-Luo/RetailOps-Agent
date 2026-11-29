@@ -57,6 +57,7 @@ def main():
             result=read_json(dst/"结果.json")
             usage=[json.loads(s) for s in (dst/"用量.jsonl").read_text().splitlines()]
             assert len(usage)==result["请求"] and sum(r["用量"] for r in usage)==result["用量"]
+            assert stats[dst.name]["已记用量"]==result["用量"]
             if stats[dst.name]["未结预留"] or result.get("termination") in ("user_error","agent_error","timeout"):
                 continue
             if arm=="开":
@@ -80,10 +81,13 @@ def main():
             (("e","ECom"),("t","τ-bench"),("n","自建对话"))}
     tau_splits={s:compare([detail["t"+i] for i in ids]) for s,ids in SPLIT["splits"].items()}
     notes=read_json(OUT/"本批笔记.json")
+    history={(r["题集"],str(r["题号"])):r["分数"] for r in read_json(BATCH/"本批进度.json")["位置"]
+             if r["类型"]=="公开正式" and r["上下文"]=="C"}
     costs={stage:{field:sum(v[field] for k,v in stats.items() if k.startswith("总结-")==build)
                   for field in ("请求","已记用量","未结预留")} for stage,build in (("建库",True),("答题及评分",False))}
     out=dict(总览=groups,历史分组=tau_splits,成本=costs,停止原因=stop,有效位置=sum(map(len,detail.values())),
-             来源={k:dict(来源=n["题集"],题号=n["题号"],标题=n["标题"]) for k,n in notes.items()},逐题=detail)
+             来源={k:dict(来源=n["题集"],题号=n["题号"],历史分数=history[n["题集"],str(n["题号"])],
+                     标题=n["标题"]) for k,n in notes.items()},逐题=detail)
     write_json(OUT/"脱敏汇总.json",out)
     print(json.dumps({k:v for k,v in out.items() if k not in ("逐题","来源","历史分组")},ensure_ascii=False))
 

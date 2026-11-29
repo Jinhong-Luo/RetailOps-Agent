@@ -35,7 +35,16 @@ def serve(folder):
         try:
             msg, usage = original(session,body,effort)
         except Exception as exc:
-            budget.finish(call,httpx.Response(502,text=str(exc)))
+            error=str(exc)
+            quota=any(s in error.lower() for s in ("rate limit","rate_limit","usage limit","usage_limit","usagelimit","insufficient_quota","429"))
+            transient=any(s in error for s in ("请求超时","模型请求了未提供的业务工具","一步模型调用只允许一个业务动作"))
+            if transient and not quota:
+                with budget.transaction() as db:
+                    db.execute("update calls set status=? where id=?",("位置失败，保留预留",call))
+            else:
+                budget.finish(call,httpx.Response(429 if quota else 502,text=error))
+            with (folder/"失败类型.log").open("a") as stream:
+                print(call,type(exc).__name__, "额度" if quota else error[:450],file=stream)
             raise
         budget.finish(call,httpx.Response(200,json={"usage":{"total_tokens":usage["totalTokens"] if usage else None}}))
         calls = [c["function"] for c in msg.get("tool_calls") or []]
