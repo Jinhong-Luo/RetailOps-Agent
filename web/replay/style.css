@@ -1,0 +1,380 @@
+*{
+  box-sizing:border-box;
+}
+:root{
+  --ink:#172e2b;
+  --muted:#536b65;
+  --line:#d9e3df;
+  --green:#11634d;
+  --pale:#e1f2e9;
+  --paper:#fff;
+  --rail:#f5f8f6;
+  color:var(--ink);
+  font:16px/1.55 "Inter","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+body{
+  margin:0;
+  background:var(--paper);
+}
+button,input,select{
+  font:inherit;
+  color:inherit;
+}
+button,summary,select{
+  cursor:pointer;
+}
+button,a,select,input{
+  outline-offset:3px;
+}
+button{
+  border:1px solid var(--line);
+  background:#fff;
+  padding:.4rem .7rem;
+  border-radius:7px;
+}
+button:hover,a:hover{
+  color:var(--green);
+}
+button:disabled{
+  opacity:.45;
+  cursor:default;
+}
+a{
+  color:var(--green);
+  text-decoration:none;
+}
+header{
+  height:64px;
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  padding:0 1.4rem;
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  display:flex;
+  gap:.55rem;
+  align-items:center;
+  color:var(--ink);
+  font-weight:750;
+  font-size:1.2rem;
+  letter-spacing:-.04em;
+}
+.mark,.avatar{
+  background:var(--green);
+  color:#fff;
+  border-radius:9px;
+  display:inline-grid;
+  place-items:center;
+}
+.mark{
+  width:30px;
+  height:30px;
+  font-size:20px;
+}
+.product{
+  border-left:1px solid var(--line);
+  padding-left:1rem;
+}
+.product,#switch{
+  font-size:.9rem;
+}
+#switch{
+  margin-left:auto;
+}
+.shell{
+  display:grid;
+  grid-template-columns:clamp(190px,19vw,280px) minmax(0,1fr) clamp(255px,25vw,400px);
+  height:calc(100dvh - 64px);
+}
+nav,main,aside{
+  min-width:0;
+  min-height:0;
+}
+nav,aside{
+  padding:1.3rem;
+  overflow:auto;
+}
+nav{
+  background:var(--rail);
+  border-right:1px solid var(--line);
+}
+aside{
+  border-left:1px solid var(--line);
+}
+h1,h2,h3,h4,p{
+  margin:0;
+}
+h1{
+  font-size:1.35rem;
+  line-height:1.4;
+}
+h2{
+  font-size:1.1rem;
+}
+h3{
+  font-size:1rem;
+}
+small,.meta{
+  font-size:.81rem;
+  color:var(--muted);
+}
+.meta{
+  margin:.35rem 0 .7rem;
+}
+input,select{
+  border:1px solid var(--line);
+  padding:.5rem;
+  border-radius:6px;
+  background:white;
+  max-width:100%;
+}
+input{
+  width:100%;
+  margin:1rem 0;
+}
+.case{
+  width:100%;
+  text-align:left;
+  margin:.25rem 0;
+  border:1px solid transparent;
+  background:transparent;
+  padding:.8rem;
+}
+.case[aria-current=true]{
+  border-color:#b9d8cc;
+  background:var(--pale);
+}
+.case small{
+  display:block;
+  margin-top:3px;
+}
+.tools{
+  display:flex;
+  gap:.45rem;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-top:.65rem;
+}
+.tools button,.tools select{
+  font-size:.85rem;
+}
+.mainhead{
+  padding:1.1rem 1.4rem;
+  background:white;
+  border-bottom:1px solid var(--line);
+}
+main{
+  display:flex;
+  flex-direction:column;
+  background:#fbfcfb;
+}
+.scroll{
+  padding:1.2rem 1.4rem;
+  overflow:auto;
+  flex:1;
+  min-height:0;
+  scroll-behavior:auto;
+}
+.group{
+  scroll-margin:1rem;
+}
+.msg{
+  margin:.45rem 0 1rem;
+  max-width:88%;
+  width:fit-content;
+}
+.msg.user{
+  margin-left:auto;
+}
+.who{
+  font-size:.78rem;
+  color:var(--muted);
+  margin-bottom:.2rem;
+}
+.user .who{
+  text-align:right;
+}
+.bubble{
+  border:1px solid var(--line);
+  border-radius:4px 14px 14px;
+  background:white;
+  padding:.65rem .88rem;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.user .bubble{
+  background:var(--pale);
+  border-color:#c9e3d6;
+  border-radius:14px 4px 14px 14px;
+}
+.foot{
+  padding:.65rem 1rem;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  text-align:center;
+  font-size:.85rem;
+}
+.card{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:.8rem;
+  background:white;
+  margin:.65rem 0;
+}
+.card strong,.card small{
+  display:block;
+}
+.receipt{
+  border-left:3px solid var(--green);
+  background:#f3faf6;
+}
+.card .tools a{
+  font-size:.83rem;
+}
+.tag{
+  color:var(--green);
+  font-size:.8rem;
+}
+.jump{
+  border:0;
+  background:none;
+  color:var(--green);
+  padding:0;
+  font-size:.85rem;
+}
+.focus{
+  outline:2px solid #65a88e;
+  outline-offset:3px;
+}
+.sys{
+  text-align:center;
+  color:var(--muted);
+  font-size:.88rem;
+  margin:.8rem;
+}
+.step{
+  display:flex;
+  align-items:baseline;
+  width:100%;
+  gap:.65rem;
+  text-align:left;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:white;
+  padding:.7rem;
+}
+.step[aria-current=true]{
+  background:var(--pale);
+  box-shadow:inset 3px 0 var(--green);
+}
+.step small{
+  min-width:3.7rem;
+  font-variant-numeric:tabular-nums;
+}
+.step span{
+  overflow-wrap:anywhere;
+}
+.turn{
+  padding:.9rem 0 .35rem;
+}
+.turn p{
+  font-size:.86rem;
+  color:var(--muted);
+  margin:.25rem 0;
+}
+.pill{
+  font-size:.76rem;
+  color:var(--green);
+  font-weight:600;
+}
+.val{
+  margin-top:.9rem;
+}
+.val h3{
+  font-size:.85rem;
+  color:var(--muted);
+}
+pre{
+  margin:.25rem 0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font: .87rem/1.6 "IBM Plex Mono","Microsoft YaHei",monospace;
+  background:var(--rail);
+  padding:.65rem;
+  border-radius:6px;
+}
+body[data-view=debug] .shell{
+  grid-template-columns:clamp(175px,17vw,250px) minmax(0,1.2fr) minmax(300px,1fr);
+}
+details{
+  margin:.8rem 0;
+}
+summary{
+  font-weight:600;
+  color:var(--green);
+}
+@media(max-width:900px){
+  .shell,body[data-view=debug] .shell{
+    grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  nav{
+    grid-column:1/-1;
+    display:flex;
+    gap:.5rem;
+    align-items:center;
+    flex-wrap:wrap;
+    padding:.6rem 1rem;
+    border-bottom:1px solid var(--line);
+  }
+  nav input{
+    width:160px;
+    margin:0;
+  }
+  nav .case{
+    width:auto;
+    padding:.4rem;
+  }
+  nav .case small{
+    display:none;
+  }
+  nav h2{
+    font-size:1rem;
+  }
+}
+@media(max-width:640px){
+  .shell,body[data-view=debug] .shell{
+    display:block;
+    height:auto;
+  }
+  header{
+    height:auto;
+    min-height:54px;
+    padding:.5rem .8rem;
+    gap:.5rem;
+  }
+  .product{
+    padding-left:.5rem;
+  }
+  .brand{
+    font-size:1rem;
+  }
+  .mainhead,.scroll,aside{
+    padding:1rem;
+  }
+  .scroll{
+    max-height:64dvh;
+    min-height:180px;
+  }
+  aside{
+    border-top:1px solid var(--line);
+  }
+  nav input{
+    width:140px;
+  }
+  .msg{
+    max-width:96%;
+  }
+}
