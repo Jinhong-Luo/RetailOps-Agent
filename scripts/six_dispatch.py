@@ -90,6 +90,8 @@ def run(batch):
             print(json.dumps(dict(时间=time.time(),事件=action,位置=job["位置"],题键=job["题键"],在途不同题=len(active),历史峰值=peak),ensure_ascii=False),file=stream)
     stop=None
     launch_cap=3
+    cadence={}
+    sampled=set()
     while True:
         for q,(proc,job,folder,stream) in list(active.items()):
             rc=proc.poll()
@@ -108,7 +110,17 @@ def run(batch):
         # 三类题集各一题校准，之后按已完成位置逐级放量。
         suites_done={qs[k.rsplit("-",2)[0]]["题集"] for k in done}
         if len(suites_done)==3:
-            launch_cap=6 if len(done)<10 else 12 if len(done)<24 else 24 if len(done)<60 else 50
+            for key in done-sampled:
+                for record in (root/key).glob("尝试*/回包.jsonl"):
+                    for line in record.read_text().splitlines():
+                        r=json.loads(line)
+                        cadence[r["序"]]=r["秒"]
+                sampled.add(key)
+            target=6 if len(done)<10 else 12 if len(done)<24 else 24 if len(done)<60 else 50
+            durations=sorted(value for _,value in sorted(cadence.items())[-100:])
+            p90=durations[int((len(durations)-1)*.9)] if durations else None
+            # 以最近已完成位置的请求时延判断是否放量，额度或路由停止优先。
+            launch_cap=min(target,6 if p90 is None or p90>=120 else 12 if p90>=90 else 24 if p90>=60 else 50)
         if not stop:
             for q in list(order):
                 if len(active)>=launch_cap:
@@ -134,7 +146,7 @@ def run(batch):
                 event("发放",job)
         path=out/"调度状态.tmp"
         write_json(path,dict(时间=time.time(),正式完成=len(done),目标=636,待接入=len(held),在途=list(active),实际峰值=peak,
-                             停止原因=stop,预算=budget))
+                             当前并行上限=launch_cap,停止原因=stop,预算=budget))
         path.replace(out/"调度状态.json")
         if not active and (stop or not any(pending.values())):
             break
