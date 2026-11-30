@@ -56,7 +56,11 @@ def tau(task,key,folder):
     with (folder/"原生.log").open("a") as log:
         subprocess.run(make_command(cfg,"medium",[task],folder/"native"),cwd=UPSTREAM,env=env,stdout=log,stderr=log,check=True)
     sim,=read_json(folder/"native/zh-retail/results.json")["simulations"]
-    assert sim["task_id"].split("_")[0]==task and sim["messages"]
+    if sim["task_id"].split("_")[0]!=task:
+        raise ValueError("上游题号不符")
+    if sim["termination_reason"]=="infrastructure_error" or not sim["messages"] or sim.get("reward_info") is None:
+        write_json(folder/"上游异常.json",dict(终止=sim["termination_reason"],轨迹条数=len(sim["messages"]),题号=task))
+        raise RuntimeError("上游未返回有效评分")
     if sim["termination_reason"] in ("agent_error","user_error","error"):
         raise ValueError("原生轨迹异常终止")
     return dict(score=sim["reward_info"]["reward"],termination=sim["termination_reason"])

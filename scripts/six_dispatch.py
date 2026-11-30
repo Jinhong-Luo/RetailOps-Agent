@@ -75,6 +75,8 @@ def run(batch):
             held.append(dict(job,原因="原生自建跨题卡的文字授权和等价写账尚待验收"))
         elif verified(root/pos["位置"],pos["位置"]):
             done.add(pos["位置"])
+        elif len(list((root/pos["位置"]).glob("尝试*/上游异常.json"))) >= 3:
+            continue
         else:
             pending[q].append(job)
     for jobs in pending.values():
@@ -88,6 +90,7 @@ def run(batch):
         peak=max(peak,len(active))
         with log.open("a") as stream:
             print(json.dumps(dict(时间=time.time(),事件=action,位置=job["位置"],题键=job["题键"],在途不同题=len(active),历史峰值=peak),ensure_ascii=False),file=stream)
+    unresolved=[]
     stop=None
     launch_cap=3
     cadence={}
@@ -104,7 +107,14 @@ def run(batch):
                 event("完成",job)
             else:
                 event("无分",job)
-                stop="位置异常待核对："+job["位置"]
+                if (folder/"上游异常.json").exists() and not ledger.summary()["停止原因"]:
+                    if len(list(folder.parent.glob("尝试*"))) < 3:
+                        pending[q].insert(0,job)
+                    else:
+                        unresolved.append(dict(位置=job["位置"],原因="上游三次未返回有效评分"))
+                        write_json(out/"上游异常未覆盖.json",unresolved)
+                else:
+                    stop="位置异常待核对："+job["位置"]
         budget=ledger.summary()
         stop=budget["停止原因"] or stop
         # 三类题集各一题校准，之后按已完成位置逐级放量。
