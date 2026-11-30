@@ -94,6 +94,14 @@ def main(batch,folder,job):
                         return await grade(case,source,folder,read_json(source/"逐轮.json"),client)
                 result=asyncio.run(rescore())
                 result["答题证据"]=source.name
+            elif key=="G1":
+                from six_native_readonly import run as native
+                turns=native(case,folder)
+                async def grade_native():
+                    async with httpx.AsyncClient(base_url=os.environ["OPENAI_API_BASE"]+"/",trust_env=False,timeout=300,
+                            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]}) as client:
+                        return await grade(case,folder,folder,turns,client)
+                result=asyncio.run(grade_native())
             else:
                 result=asyncio.run(custom(case,folder))
     if (folder/"异常.jsonl").exists():

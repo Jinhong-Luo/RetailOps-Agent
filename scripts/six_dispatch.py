@@ -55,7 +55,7 @@ def run(batch):
         previous=read_json(frozen)
         if previous["提交"]!=cfg["提交"]:
             touched=subprocess.check_output(["git","-C",str(ROOT),"diff","--name-only",previous["提交"],cfg["提交"]],text=True).splitlines()
-            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py"]):
+            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py","scripts/six_native_readonly.py","scripts/six_native_check.py"]):
                 version=dict(原受测提交=previous["提交"],评测运行器=cfg["提交"],文件=touched)
                 write_json(out/("评分修订-"+cfg["提交"][:10]+".json"),version)
                 cfg["提交"]=previous["提交"]
@@ -66,12 +66,14 @@ def run(batch):
     lists=[[k for k,v in qs.items() if v["题集"]==suite] for suite in ("τ-bench","ECom","自建客服")]
     order=[key for row in zip_longest(*lists) for key in row if key]
     pending={q:[] for q in order}
+    native_file=out/"原生纯咨询离线接入.json"
+    native_set=set(read_json(native_file)["题号"]) if native_file.is_file() else set()
     held=[]
     done=set()
     for pos in plan["正式对话位置"]:
         q=pos["题键"]
         job={**qs[q],**pos}
-        if pos.get("接入依赖"):
+        if pos.get("接入依赖") and q not in native_set:
             held.append(dict(job,原因="原生自建跨题卡的文字授权和等价写账尚待验收"))
         elif verified(root/pos["位置"],pos["位置"]):
             done.add(pos["位置"])
