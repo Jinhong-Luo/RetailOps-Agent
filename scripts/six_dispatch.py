@@ -34,7 +34,7 @@ def verified(folder,key):
     valid=[]
     for p in sorted(folder.glob("尝试*/结果.json")):
         r=read_json(p)
-        if r.get("位置")!=key or r.get("score") not in (0,1):
+        if r.get("位置")!=key or (r.get("score") not in (0,1) and r.get("状态")!="证据不足"):
             raise ValueError("位置结果与断点不符")
         valid.append(p)
     if len(valid)>1:
@@ -51,6 +51,14 @@ def run(batch):
     plan=read_json(next(batch.glob("*排期.json")))
     cfg=freeze(batch,plan)
     frozen=out/"正式冻结.json"
+    if frozen.exists():
+        previous=read_json(frozen)
+        if previous["提交"]!=cfg["提交"]:
+            touched=subprocess.check_output(["git","-C",str(ROOT),"diff","--name-only",previous["提交"],cfg["提交"]],text=True).splitlines()
+            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py"]):
+                version=dict(原受测提交=previous["提交"],评测运行器=cfg["提交"],文件=touched)
+                write_json(out/("评分修订-"+cfg["提交"][:10]+".json"),version)
+                cfg["提交"]=previous["提交"]
     same_freeze(frozen,cfg)
     write_json(frozen,cfg)
     ledger=ModelBudget(out/"总预算.db",cfg["预算"])

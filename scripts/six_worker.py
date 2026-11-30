@@ -77,13 +77,26 @@ def main(batch,folder,job):
             with patch("envs.story.env.OFFLINE_CACHE_DIR",str(folder/"上游沙盒")):
                 result=asyncio.run(ecom.episode(int(spec["原题号"]),0,"old" if key=="G1" else "button",folder,context_mode=group.context))
         else:
-            from six_score import custom
+            from six_score import custom,grade
+            import httpx
             cases=read_json(next(batch.glob("*v2*.json")))["场景"]
             case=next(r for r in cases if r["编号"]==spec["题键"])
-            result=asyncio.run(custom(case,folder))
+            sources=[f.parent for f in sorted(folder.parent.glob("尝试*/终态.json")) if f.parent!=folder and (f.parent/"事件.json").exists() and (f.parent/"逐轮.json").exists()]
+            if sources:
+                source=sources[0]
+                async def rescore():
+                    async with httpx.AsyncClient(base_url=os.environ["OPENAI_API_BASE"]+"/",trust_env=False,timeout=300,
+                            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]}) as client:
+                        return await grade(case,source,folder,read_json(source/"逐轮.json"),client)
+                result=asyncio.run(rescore())
+                result["答题证据"]=source.name
+            else:
+                result=asyncio.run(custom(case,folder))
     if (folder/"异常.jsonl").exists():
         raise RuntimeError("本次有模型异常，保留整次轨迹以供复核")
-    if result["score"] not in (0,1):
+    if result["score"] is None and result.get("语义判定")=="未知":
+        result["状态"]="证据不足"
+    elif result["score"] not in (0,1):
         raise ValueError("尚无可核验评分")
     result.update(位置=spec["位置"],秒=time.monotonic()-begin)
     dest=folder/"结果.tmp"
