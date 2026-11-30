@@ -11,6 +11,8 @@ from common import read_json,write_json
 from shared_dialog import read_account
 
 def ledger_checks(spec,turns,folder):
+    # 只在独立 SQLite 账本复算，禁止上游工具写默认文件缓存。
+    six_shop.ecom.server.set_data=lambda _:None
     with tempfile.TemporaryDirectory() as tmp:
         domain,store,sid=six_custom.setup(spec,Path(tmp))
         other=store.identifier(store.open(domain.seed["users"]["synthetic_N14"]["email"])) if spec["编号"]=="N14" else sid
