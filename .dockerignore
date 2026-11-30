@@ -1,8 +1,12 @@
 **
-!retailops/
-!retailops/*.py
-!reports/
-!reports/requirements.resolved.txt
+!src/
+!src/retailops/
+!src/retailops/**
+!requirements/
+!requirements/measured.txt
+!configs/
+!configs/experience_sources.json
+!configs/experience_notes.json
 !vendor/
 !vendor/tau2-bench/
 !vendor/tau2-bench/src/

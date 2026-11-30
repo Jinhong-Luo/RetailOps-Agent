@@ -82,5 +82,6 @@ if __name__=="__main__":
     p.add_argument("output",type=Path)
     a=p.parse_args()
     result=compare(a.root,a.history)
+    a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     a.output.with_suffix(".md").write_text(report(result),encoding="utf-8")

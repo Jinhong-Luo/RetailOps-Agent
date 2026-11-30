@@ -9,10 +9,11 @@ import tempfile
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(ROOT / "src"))
 from retailops.api import create_app
-from retailops.domain import Domain, Issue
-from retailops.store import Store
+from retailops.adapters.tau_bench.domain import Domain
+from retailops.core.errors import Issue
+from retailops.adapters.sqlite import Store
 
 
 def guard(domain):

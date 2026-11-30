@@ -2,8 +2,8 @@
 import argparse
 from pathlib import Path
 from common import read_json, write_json
-from prepare_reuse import simulations
-from summarize import load_run
+from retailops.evaluation.reuse import simulations
+from retailops.evaluation.scoring import load_run
 
 
 def main():

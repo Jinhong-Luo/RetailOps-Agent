@@ -6,7 +6,7 @@ from pathlib import Path
 from experience_fixture import ExperimentShop
 from fastapi.testclient import TestClient
 from retailops.api import create_app
-from retailops.experience import Experience
+from retailops.core.experience import Experience
 
 
 def trial(job):

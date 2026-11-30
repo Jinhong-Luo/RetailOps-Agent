@@ -22,7 +22,7 @@ def main():
         if args.environment == "upstream-lock":
             subprocess.run([args.uv, "sync", "--frozen", "--python", lock["python"], "--project", str(UPSTREAM)], check=True)
         else:
-            snapshot = ROOT / "reports" / "requirements.resolved.txt"
+            snapshot = ROOT / "requirements" / "measured.txt"
             if not snapshot.exists():
                 raise SystemExit("实测依赖快照不存在，不能声称复现该环境")
             project_venv = ROOT / ".venv"

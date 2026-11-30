@@ -7,9 +7,10 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from retailops.domain import Domain, Issue
-from retailops.store import Store
+sys.path.insert(0, str(ROOT / "src"))
+from retailops.adapters.tau_bench.domain import Domain
+from retailops.core.errors import Issue
+from retailops.adapters.sqlite import Store
 
 
 def replay(source):
@@ -59,9 +60,10 @@ def replay(source):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source")
-    parser.add_argument("--output", required=True)
+    parser.add_argument("--output", type=Path, required=True)
     args=parser.parse_args()
     result=replay(args.source)
-    Path(args.output).write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print({k:v for k,v in result.items() if k not in {"rows","failures"}})
 

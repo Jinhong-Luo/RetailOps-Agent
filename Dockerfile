@@ -1,11 +1,12 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY reports/requirements.resolved.txt /tmp/requirements.txt
+COPY requirements/measured.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY vendor/tau2-bench/src/tau2 /app/vendor/tau2-bench/src/tau2
 COPY vendor/tau2-bench/data/tau2/multilingual/zh/regional/retail.json /app/vendor/tau2-bench/data/tau2/multilingual/zh/regional/retail.json
-COPY retailops /app/retailops
-ENV PYTHONPATH=/app/vendor/tau2-bench/src RETAILOPS_DB=/data/retail.sqlite3
+COPY src/retailops /app/src/retailops
+COPY configs/experience_sources.json configs/experience_notes.json /app/configs/
+ENV PYTHONPATH=/app/src:/app/vendor/tau2-bench/src RETAILOPS_DB=/data/retail.sqlite3
 RUN mkdir /data && chown 65532:65532 /data
 USER 65532:65532
 VOLUME ["/data"]

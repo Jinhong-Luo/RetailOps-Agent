@@ -9,7 +9,10 @@ from pathlib import Path
 from official_pairs import index, load
 
 
-def build(run, reference):
+HISTORICAL_REPORT = Path(__file__).resolve().parents[1] / "reports/official-paired-3.json"
+
+
+def build(run, reference, historical_report=HISTORICAL_REPORT):
     actual = load(run / "manifest.json")
     baseline = load(reference / "old/manifest.json")
     for key in ("task_ids", "local_task_ids", "split_digest", "upstream_commit", "num_trials", "effort", "environment"):
@@ -22,7 +25,7 @@ def build(run, reference):
     path = Path("native/zh-retail/results.json")
     paths = [reference / arm / path for arm in ("old", "new")] + [run / path]
     groups = [index(p, 3) for p in paths]
-    previous = load(Path(__file__).resolve().parents[1] / "reports/official-paired-3.json")
+    previous = load(historical_report)
     historical = {r["task"]: r["historic"] for r in previous["rows"]}
     expected = {(t, n) for t in actual["local_task_ids"] for n in range(3)}
     if (len(expected) != 150 or set(historical) != set(actual["local_task_ids"])
@@ -100,7 +103,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("run", "reference", "output"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--historical-report", type=Path, default=HISTORICAL_REPORT,
+                        help="由 official_pairs.py 生成的历史配对报告")
     args = parser.parse_args()
-    result = build(args.run, args.reference)
+    if not args.historical_report.is_file():
+        parser.error("请通过 --historical-report 指定 official_pairs.py 生成的历史配对报告")
+    result = build(args.run, args.reference, args.historical_report)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",encoding="utf-8")
     args.output.with_suffix(".md").write_text(description(result), encoding="utf-8")

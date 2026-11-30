@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from experience_fixture import ExperimentShop
 from fastapi.testclient import TestClient
 from retailops.api import create_app
-from retailops.experience import Experience
+from retailops.core.experience import Experience
 
 ARMS = ("无记忆","人工提示","历史检索","提炼记忆")
 U, I = "manage_urgent_tool","manage_invoice_tool"

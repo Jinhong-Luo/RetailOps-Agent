@@ -14,8 +14,8 @@ VERSIONS = ("571ec11666ea8d82f64cc4ca885940a5b00ec969","455e724909e1724f8f70f67d
 
 async def trial(out, index):
     from experience_fixture import ExperimentShop
-    from retailops.agent import Agent
-    from retailops.store import Store
+    from retailops.core.agent import Agent
+    from retailops.adapters.sqlite import Store
     import httpx
     d = ExperimentShop(900 + index)
     store = Store(out / "business.db", d)

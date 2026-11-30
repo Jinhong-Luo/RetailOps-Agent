@@ -1,4 +1,5 @@
 """创建临时容器和数据卷，重建容器后检查已经提交的业务回执。"""
+import argparse
 import json
 from pathlib import Path
 import subprocess
@@ -13,12 +14,12 @@ def docker(*args):
     return subprocess.check_output(["docker", *args], text=True).strip()
 
 
-def main():
+def main(image="retailops-agent:service-v1"):
     name = "retailops-check-"+uuid.uuid4().hex[:10]
     volume = docker("volume", "create", name)
     token = None
     def start():
-        docker("run","-d","--name",name,"-p","127.0.0.1::8000","-v",volume+":/data","retailops-agent:service-v1")
+        docker("run","-d","--name",name,"-p","127.0.0.1::8000","-v",volume+":/data",image)
         url = "http://"+docker("port",name,"8000/tcp")
         for _ in range(90):
             try:
@@ -61,5 +62,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", default="retailops-agent:service-v1", help="要验证的服务镜像")
+    main(parser.parse_args().image)
 

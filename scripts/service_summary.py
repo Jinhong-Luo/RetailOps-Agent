@@ -61,5 +61,6 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
     result={"runs":{f.name:summarize(f) for f in a.runs},"service_checks":read(a.checks/"summary.json")}
+    a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 

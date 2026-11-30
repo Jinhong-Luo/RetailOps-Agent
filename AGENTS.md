@@ -7,3 +7,5 @@
 记录问题、解决方式、实际现象和未完成事项。用户已要求每次经过验证的代码更新提交并推送至 Jinhong-Luo/RetailOps-Agent；除非用户另有指示，完成相关检查后同步，不强制推送或覆盖他人提交。密钥、账户凭证、原始运行数据和大文件不得提交。
 
 远程运行目录为 /home/luojinghong/LLM_Proj/RetailOps-Agent。只管理本项目资源，不停止或清理他人的服务、镜像、容器或数据。
+
+服务实现放在 src/retailops/，接口、业务逻辑、外部适配和评测分别对应 api、core、adapters、evaluation。报告存放在本地 reports/，程序需要的冻结题集和安装依赖分别放入 data/ 与 requirements/。

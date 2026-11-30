@@ -46,7 +46,7 @@ def main():
                 cell += "（有未评分）"
             cells.append(cell)
         lines.append("| " + task + " | " + " | ".join(cells) + " |")
-    lines += ["", "52题的规格与金标动作冲突、68题的时间信息不足及104题的过时说明元数据，详见[数据一致性审计](../docs/dev数据一致性审计.md)。所有题仍保留在官方原始分母中。", "", "单次试验受用户模拟器随机波动影响；不得将单道题的跨档差异直接解释为统计显著能力变化。"]
+    lines += ["", "52题的规格与金标动作冲突、68题的时间信息不足及104题的过时说明元数据，详见本地实验归档中的《dev数据一致性审计》。所有题仍保留在官方原始分母中。", "", "单次试验受用户模拟器随机波动影响；不得将单道题的跨档差异直接解释为统计显著能力变化。"]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

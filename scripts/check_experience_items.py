@@ -2,8 +2,8 @@
 import tempfile
 from pathlib import Path
 from experience_fixture import ExperimentShop
-from retailops.domain import Issue
-from retailops.store import Store
+from retailops.core.errors import Issue
+from retailops.adapters.sqlite import Store
 
 
 def check():

@@ -70,7 +70,7 @@ def main():
     if not ids:
         raise SystemExit("当前集合为空")
     manifest = {"schema_version": 1, "upstream_commit": lock["commit"], "config": config, "effort": args.effort, "split": args.split, "task_ids": ids, "local_task_ids": [split["task_features"][i]["local_task_id"] for i in ids], "num_trials": config["num_trials"], "split_digest": digest(split), "scope": "小样本连通测试" if args.limit or args.task_ids else "分组评测", "independent_generalization": False}
-    snapshot = ROOT / "reports" / "requirements.resolved.txt"
+    snapshot = ROOT / "requirements" / "measured.txt"
     manifest["environment"] = {"python_path": str(native_python()), "measured_snapshot_sha256": hashlib.sha256(snapshot.read_bytes()).hexdigest() if snapshot.exists() else None, "upstream_lock_sha256": hashlib.sha256((UPSTREAM / "uv.lock").read_bytes().replace(b"\r\n", b"\n")).hexdigest()}
     manifest["signature"] = digest(manifest)
     output = (args.output or ROOT / "runs" / f"{args.split}-{args.effort}-{manifest['signature'][:10]}").resolve()

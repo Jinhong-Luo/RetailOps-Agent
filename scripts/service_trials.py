@@ -12,10 +12,10 @@ import uuid
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 from retailops.api import create_app
-from retailops.domain import Domain, PACK
-from retailops.store import dump
+from retailops.adapters.tau_bench.domain import Domain, PACK
+from retailops.core.common import dump
 
 
 def fixtures(domain):

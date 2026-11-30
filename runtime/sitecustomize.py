@@ -18,11 +18,11 @@ if _raw:
         _nl.DEFAULT_LLM_NL_ASSERTIONS_ARGS = dict(_override["model_args"])
         if os.environ.get("RETAILOPS_OFFICIAL_SERVICE") == "1":
             from pathlib import Path
-            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-            from official_service import register
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+            from retailops.adapters.tau_bench.official_service import register
             register()
             if os.environ.get("RETAILOPS_CUSTOMER_BUTTON") == "1":
-                from customer_button import register_button
+                from retailops.adapters.tau_bench.customer_button import register_button
                 register_button()
     except Exception as _error:
         print("裁判模型配置失败，停止运行：" + type(_error).__name__, file=sys.stderr, flush=True)

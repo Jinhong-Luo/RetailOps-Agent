@@ -1,5 +1,6 @@
 /vendor/
 /runs/
+/reports/
 /.venv/
 .env
 .env.*

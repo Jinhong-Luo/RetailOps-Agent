@@ -10,10 +10,10 @@ import time
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 from retailops.api import create_app
-from retailops.domain import Domain, PACK
-from retailops.store import dump
+from retailops.adapters.tau_bench.domain import Domain, PACK
+from retailops.core.common import dump
 
 
 def scenarios(domain):
@@ -105,7 +105,7 @@ async def evaluate(app, client, case, spec, n, folder):
 async def run(folder):
     folder.mkdir(parents=True,exist_ok=False)
     cases=scenarios(Domain())
-    files=[*sorted((ROOT/"retailops").glob("*.py")),Path(__file__),ROOT/"model_bridge/codex_bridge.py"]
+    files=[*sorted((ROOT/"src/retailops").rglob("*.py")),Path(__file__),ROOT/"model_bridge/codex_bridge.py"]
     frozen={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     (folder/"manifest.json").write_text(dump(dict(hashes=frozen,cases=cases,mode="C",planned=6)),encoding="utf-8")
     rows=[]
