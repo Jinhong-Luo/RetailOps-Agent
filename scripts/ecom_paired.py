@@ -30,6 +30,7 @@ sys.path.extend(map(str, [ROOT, ROOT / "runtime", ROOT / "vendor/tau2-bench/src"
 import httpx
 from customer_button import ButtonService, CustomerTools
 from official_service import OfficialService
+from retailops.six_groups import current
 from retailops.agent import Agent, schema
 from retailops.domain import Domain, Issue
 from retailops.store import Store, dump
@@ -283,7 +284,8 @@ def opening_read(shop, history, store, sid):
 
 def enable_product(shop):
     shop.product_consultation = True
-    shop.opening_read = lambda history, store, sid: opening_read(shop, history, store, sid)
+    if current() is None or current().service_reads:
+        shop.opening_read = lambda history, store, sid: opening_read(shop, history, store, sid)
     shop.candidate_policy = getattr(shop, "candidate_policy", "") + (
         "\n开场先读买家基本资料和订单详情，订单列表仅提供编号。复用本会话已查到的订单明细。"
         "顾客明确给出商品编号时按该编号查当轮所问的资料；匹配后停止翻其他订单。"
@@ -300,6 +302,10 @@ def confirmed_reply(store, receipt):
 
 async def episode(task_id, trial, arm, folder, record_usage=False, context_mode="B", transport=None):
     env = MockStoryEnv(task_index=task_id,console_verbose=RunLogger(False))
+    if current():
+        if (current().context == "原生") != (arm == "old"):
+            raise ValueError("组号与客服入口不符")
+        env.max_turn = 20
     env._create_isolated_data()
     server.cache_dir = env.cache_dir
     original_save = server.set_data
@@ -321,7 +327,8 @@ async def episode(task_id, trial, arm, folder, record_usage=False, context_mode=
     url = os.environ["OPENAI_API_BASE"].rstrip("/")+"/"
     headers = {"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]}
     seed = 300+trial
-    old = LLMAgent(list(shop.definitions.values()),shop.policy,"openai/"+MODEL,
+    model = "gpt-6.2-sol" if current() else MODEL
+    old = LLMAgent(list(shop.definitions.values()),shop.policy,"openai/"+model,
                    {"api_base":url,"api_key":os.environ["OPENAI_API_KEY"],"seed":seed,
                     "extra_body":{"reasoning_effort":"medium"},"num_retries":0})
     state = old.get_init_state()
@@ -356,7 +363,7 @@ async def episode(task_id, trial, arm, folder, record_usage=False, context_mode=
         termination = "轮数上限"
         for turn in range(env.max_turn):
             customer.append(dict(role="user",content=reply))
-            user_args = dict(model=MODEL+"@medium",messages=customer,seed=seed)
+            user_args = dict(model=model+"@medium",messages=customer,seed=seed)
             if arm=="button" and service.version is not None:
                 user_args["tools"]=[click_schema]
             response = await client.post("chat/completions",json=user_args)
@@ -430,6 +437,9 @@ async def episode(task_id, trial, arm, folder, record_usage=False, context_mode=
         if arm!="old":
             with store.connection() as db:
                 data=store.toolkit(db,shop.uid).db
+        if current():
+            (folder/"终态.json").write_text(dump(data))
+            (folder/"事件.json").write_text(dump(store.events(sid,0)))
         original_save(data)
         (folder/"trajectory.json").write_text(dump({"session":env.session,"tools":env.tool_calls,"customer":customer}),encoding="utf8")
         score,action,search,output,_=env.calculate_reward(env.session,env.elapsed_time or [0.001])
