@@ -55,14 +55,19 @@ def position(root,row):
     reads=[]
     def is_query(name,args):
         return name.startswith(("get_","list_","compare_","search_","find_","transfer_")) or args.get("action") in ("查询","信息查询","余额查询")
-    for e in events:
+    turns={}
+    for e in sorted(events,key=lambda v:v["time_ns"]):
+        req=e.get("request_id")
+        if req is not None and e["stage"] in ("接收消息","请求排队") and req not in turns:
+            turns[req]=len(turns)+1
         name=e.get("tool","")
         args=e.get("args",{})
         if e["stage"] not in ("查询工具","工具被拦截") or not is_query(name,args):
             continue
         origin="服务" if e.get("origin")=="服务预算内查询" else "模型"
-        opening=name in ("get_user_info_tool","get_user_orders_info_tool") or (origin=="服务" and name=="manage_order_tool" and args.get("action")=="查询")
-        reads.append(dict(工具=name,来源=origin,阶段="开场资料" if opening else "后续业务",参数=args,毫秒=e.get("duration_ms")))
+        turn=turns.get(req)
+        opening=turn==1 and (name in ("get_user_info_tool","get_user_orders_info_tool") or (origin=="服务" and name=="manage_order_tool" and args.get("action")=="查询"))
+        reads.append(dict(工具=name,来源=origin,阶段="开场资料" if opening else "业务答疑",用户轮=turn,参数=args,毫秒=e.get("duration_ms")))
     raw=lines(answer/"回包.jsonl")
     native_calls=[]
     for r in raw:
