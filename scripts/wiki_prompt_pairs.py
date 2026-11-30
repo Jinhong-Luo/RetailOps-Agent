@@ -40,6 +40,7 @@ def cloned_request(request,body):
 
 
 class Prefix(httpx.AsyncBaseTransport):
+    cuts=CUT
     def __init__(self,case,arm,dst,check):
         self.case,self.arm,self.dst,self.check=case,arm,dst,check
         self.src=HISTORY/f"e{case}-开"
@@ -84,7 +85,7 @@ class Prefix(httpx.AsyncBaseTransport):
                 tape=self.traj["customer"]
                 assert tape[:len(messages)]==messages, "顾客收到的历史前缀不同"
                 msg=tape[len(messages)]
-                if self.turn==CUT[self.case]:
+                if self.turn==self.cuts[self.case]:
                     self.started=True
                 return self.mock(msg)
             user=next(m["content"] for m in reversed(messages) if m["role"]=="user")
@@ -94,13 +95,7 @@ class Prefix(httpx.AsyncBaseTransport):
             return self.mock(msg)
         if not self.after:
             assert service
-            with sqlite3.connect(self.dst/"business.db") as db:
-                acct=db.execute("select uid,body from accounts order by uid").fetchall()
-            stamp=digest([canonical(messages),body["tools"],acct,self.prefix_reads])
-            write_json(self.dst/"起点.json",stamp)
-            if self.check:
-                raise SystemExit(0)
-            assert stamp==read_json(OUT/f"预检-{self.case}-离线-开/起点.json"), "与离线基准的起点不一致"
+            self.check_start(body)
         if service and self.arm!="旧":
             body["messages"][0]["content"]+="\n"+PROMPT
         response=await self.send(request,body)
@@ -117,6 +112,15 @@ class Prefix(httpx.AsyncBaseTransport):
                 msg=response.json()["choices"][0]["message"]
         self.after.append(dict(角色="客服" if service else "顾客",消息=msg))
         return response
+
+    def check_start(self,body):
+        with sqlite3.connect(self.dst/"business.db") as db:
+            acct=db.execute("select uid,body from accounts order by uid").fetchall()
+        stamp=digest([canonical(body["messages"]),body["tools"],acct,self.prefix_reads])
+        write_json(self.dst/"起点.json",stamp)
+        if self.check:
+            raise SystemExit(0)
+        assert stamp==read_json(OUT/f"预检-{self.case}-离线-开/起点.json"), "与离线基准的起点不一致"
 
     async def send(self,request,body):
         sent=cloned_request(request,body)
