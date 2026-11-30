@@ -1,5 +1,7 @@
 # RetailOps-Agent
 
+常规客服默认关闭跨会话经验（`RETAILOPS_REFERENCE=无记忆`），仍保留本次会话的办理状态与回执。三层 Wiki 的源码、逐题对照与暂停原因见[记忆实验归档](https://github.com/Jinhong-Luo/RetailOps-Agent/blob/878707897c25effa225cbdbd50e3566b968eb1cd/reports/跨会话记忆实验归档.md)。
+
 零售业务 Agent 执行优化与评测，固定复用 **τ-bench v2.0.0**。仓库包含 A0 原生 LLMAgent 基线和带版本确认、事务恢复的 FastAPI 零售服务。两者共享固定的业务工具与中文区域数据。服务使用独立对话循环，A0 仍使用上游用户模拟器和评分器。
 
 新版的启动方式、接口和可复现的回归见[零售服务](docs/零售服务.md)，实测结果及可用的简历表述见[服务验证报告](reports/服务验证报告.md)。
