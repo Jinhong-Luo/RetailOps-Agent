@@ -44,6 +44,12 @@ def audit(batch):
         if (root/key/"证据.json").exists():
             evidence.append(key+"/证据.json")
             checks.update(read_json(root/evidence[0])["检查"])
+            if key.startswith("N20-") and key.endswith("-OFF"):
+                evidence.append(key+"/事务核验.json")
+                checks["仅改变执行期事务边界"]=all(r["显式事务语句"]==0 for r in read_json(root/evidence[-1])["执行记录"])
+            if key=="N20-B2-OFF":
+                evidence.append(key+"/重建/证据.json")
+                checks["容器重建"]=all(r["原回执一致"] for r in read_json(root/evidence[-1])["回放"])
             if key=="N20-B2-ON":
                 if (root/"重建/证据.json").is_file():
                     evidence.append("重建/证据.json")
