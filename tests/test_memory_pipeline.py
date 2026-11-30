@@ -12,6 +12,17 @@ from retailops.continual_memory import ContinualMemory,empty_bank
 from memory_dream import private_input
 
 class MemoryPipelineTests(unittest.TestCase):
+    def test_default_service_without_cross_session_memory(self):
+        domain = SimpleNamespace(definitions={}, reads=set(), writes=set(), policy="")
+        # 即使部署环境保留了旧库的位置，普通启动也不应打开它。
+        with patch.dict(os.environ, {"RETAILOPS_WIKI_DIR": "不存在",
+                                     "RETAILOPS_MEMORY_BANK": "不存在"}, clear=True):
+            agent = Agent(SimpleNamespace(domain=domain), None)
+            self.assertIsNone(agent.wiki)
+            self.assertIsNone(agent.memory_reader)
+            self.assertIsNone(agent.verified_reader)
+            self.assertEqual(agent.experience.retrieve("请开发票", {}), ("", []))
+
     def test_agent_switch(self):
         domain=SimpleNamespace(definitions={},reads=set(),writes=set(),policy="")
         store=SimpleNamespace(domain=domain)
