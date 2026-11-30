@@ -4,7 +4,6 @@ from collections import Counter,defaultdict
 import json
 from pathlib import Path
 import sqlite3
-from statistics import median
 from common import read_json,write_json
 
 
@@ -53,14 +52,47 @@ def position(root,row):
     events=read_json(answer/"事件.json") if (answer/"事件.json").exists() else []
     if isinstance(events,dict):
         events=[e for seq in events.values() for e in seq]
-    known_reads=[e for e in events if e["stage"] in ("查询工具","工具被拦截") and (e.get("tool","").startswith(("get_","list_","compare_","search_","find_","manage_","transfer_")))]
-    queries=Counter("服务" if e.get("origin")=="服务预算内查询" else "模型" for e in known_reads)
+    reads=[]
+    def is_query(name,args):
+        return name.startswith(("get_","list_","compare_","search_","find_","transfer_")) or args.get("action") in ("查询","信息查询","余额查询")
+    for e in events:
+        name=e.get("tool","")
+        args=e.get("args",{})
+        if e["stage"] not in ("查询工具","工具被拦截") or not is_query(name,args):
+            continue
+        origin="服务" if e.get("origin")=="服务预算内查询" else "模型"
+        opening=name in ("get_user_info_tool","get_user_orders_info_tool") or (origin=="服务" and name=="manage_order_tool" and args.get("action")=="查询")
+        reads.append(dict(工具=name,来源=origin,阶段="开场资料" if opening else "后续业务",参数=args,毫秒=e.get("duration_ms")))
+    raw=lines(answer/"回包.jsonl")
+    native_calls=[]
+    for r in raw:
+        if r["角色"]!="客服":
+            continue
+        for call in r["消息"].get("tool_calls",[]):
+            fn=call["function"]
+            try:
+                args=json.loads(fn["arguments"])
+            except (KeyError,ValueError):
+                continue
+            if is_query(fn["name"],args):
+                native_calls.append((fn["name"],args))
+    if row["组号"]=="G1":
+        reads=[dict(工具=n,来源="模型",阶段="模型选取",参数=a) for n,a in native_calls]
     measures=dict(usage)
-    if events:
-        measures.update(服务发起查询=queries["服务"],模型发起查询=queries["模型"])
-    measures["本次用时秒"]=result["秒"]
+    measures["服务发起查询"]=sum(e["来源"]=="服务" for e in reads)
+    measures["模型发起查询"]=len(native_calls)
+    measures["服务开场查询"]=sum(e["来源"]=="服务" and e["阶段"]=="开场资料" for e in reads)
+    measures["服务后续查询"]=measures["服务发起查询"]-measures["服务开场查询"]
+    for label in ("输入","输出","请求"):
+        measures["答题"+label]=usage["顾客"+label]+usage["客服"+label]
+    if answer==folder:
+        measures["本次用时秒"]=result["秒"]
+    else:
+        measures["补评用时秒"]=result["秒"]
+    features={n:sum(c["function"]["name"]==n for r in raw if r["角色"]=="客服" for c in r["消息"].get("tool_calls",[]))
+              for n in ("register_needs","reply_with_booking_wait","resolve_booking_wait","search_policy","find_variants")}
     return dict(位置=key,评分=result["score"],分项={k:result[k] for k in ("action","search","output") if k in result},
-                指标=measures,来源=str(path.relative_to(root)),答题目录=str(answer.relative_to(root)))
+                指标=measures,工具实际触发=features,查询流水=reads,来源=str(path.relative_to(root)),答题目录=str(answer.relative_to(root)))
 
 
 def paired(keys,a,b,data):
@@ -87,6 +119,18 @@ def report(batch):
     data={(x["题键"],x["组号"]):position(out/"正式",x) for x in plan["正式对话位置"]}
     with sqlite3.connect(f"file:{out/'总预算.db'}?mode=ro",uri=True) as conn:
         costs=conn.execute("select count(*),coalesce(sum(used),0),coalesce(sum(case when used is null then reserved else 0 end),0) from calls").fetchone()
+    cost_groups=defaultdict(Counter)
+    seen=set()
+    for base in ("连通","正式"):
+        for file in (out/base).glob("*/*/回包.jsonl"):
+            for r in lines(file):
+                if r["序"] in seen:
+                    raise ValueError("请求序号重复")
+                seen.add(r["序"])
+                group=cost_groups[base+"/"+r["角色"]]
+                group["有用量请求"]+=1
+                for name,field in (("总token","totalTokens"),("输入","inputTokens"),("输出","outputTokens"),("缓存输入","cachedInputTokens")):
+                    group[name]+=r["用量"].get(field,0)
     events=lines(out/"调度.jsonl")
     peak=max([e["在途不同题"] for e in events]+[0])
     total=sum(v["评分"] is not None for v in data.values())
@@ -116,6 +160,7 @@ def report(batch):
     dest=out/"汇总";dest.mkdir(exist_ok=True)
     write_json(dest/"逐位置.json",list(data.values()))
     write_json(dest/"配对及差值.json",tables)
+    write_json(dest/"批次角色成本.json",dict(cost_groups))
     write_json(dest/"组别成本.json",groups)
     (dest/"六组配对进度.md").write_text("\n".join(text),encoding="utf8")
     return total
