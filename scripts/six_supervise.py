@@ -42,6 +42,33 @@ def run(batch,repo):
         audit(batch)
         state=json.loads((out/"调度状态.json").read_text())
         reason=state["预算"]["停止原因"]
+        if not code and reason and "上游工作区路由不可用" in reason:
+            # 等原 SSH 回环通道恢复。登录状态和普通额度均以同一账户的服务端回报为准。
+            for delay in (10,30,60,60):
+                time.sleep(delay)
+                try:
+                    _,view=account(out,check_only=True)
+                except Exception:
+                    continue
+                if view["普通用量许可"] is not True:
+                    continue
+                with sqlite3.connect(out/"总预算.db") as db:
+                    db.execute("begin immediate")
+                    db.execute("create table if not exists route_resume (time real)")
+                    recent=db.execute("select count(*) from route_resume where time>?",(time.time()-3600,)).fetchone()[0]
+                    if recent>=3:
+                        mark(out,"路由恢复次数达到本小时上限，保留断点")
+                        return
+                    changed=db.execute("update run set stop=null where id=1 and stop=?",(reason,)).rowcount
+                    if changed:
+                        db.execute("insert into route_resume values(?)",(time.time(),))
+                if changed:
+                    mark(out,"同账户网络恢复，仅续跑缺分位置")
+                    break
+            else:
+                mark(out,"上游路由仍不可用")
+                return
+            continue
         if code or not reason or "账户用量或频率额度不足" not in reason:
             mark(out,"本次调度结束",退出码=code,原因=state["停止原因"],完成=state["正式完成"])
             return
