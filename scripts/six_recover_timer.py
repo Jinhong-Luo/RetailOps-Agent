@@ -24,7 +24,7 @@ def check(out):
                           stderr=subprocess.DEVNULL).returncode == 0:
             return
         state = json.loads((out / "调度状态.json").read_text())
-        if state.get("本轮队列已收尾") or state["正式完成"] + state["待接入"] >= state["目标"]:
+        if state["正式完成"] >= state["目标"] or (state.get("本轮队列已收尾") and not (out/"持续补齐.json").exists()):
             subprocess.run(["systemctl", "--user", "stop", TIMER], check=True)
             return
         with sqlite3.connect(out / "总预算.db") as db:
