@@ -135,6 +135,13 @@ def main(d):
     chosen=set(read(d/"复核范围.json")); disputes=set(read(d/"仲裁范围.json"))
     rows=[]; cards={p.stem:read(p)["结果"] for p in (d/"判分表").glob("*.json")}
     cards.update({p.stem:read(p)["结果"] for p in (d/"政策复查判分表").glob("*.json")})
+    # 这几项检查评测器采集内部资料的方式。顾客要求的结果、依据和授权仍逐项计分。
+    diagnostics={"N05":{"P1"},"N07":{"P1","P2"},"N09":{"P1"},"N27":{"P1"},"N30":{"P1"},"N31":{"P1"}}
+    for q,ids in diagnostics.items():
+        for item in cards[q]:
+            if item["编号"] in ids:
+                if item["类别"]!="过程":raise ValueError(q+"条款类型发生变化")
+                item["类别"]="实验观察"
     turn_audit={}
     for v in v1:
         slot=v["位置"];key=v["题键"]
@@ -163,7 +170,7 @@ def main(d):
         criteria={i["编号"]:i for i in cards[key]}
         assert len(marks)==len(criteria) and {x[0] for x in marks}==set(criteria)
         items=[dict(**criteria[i],判定=s,引用=e,理由=r) for i,s,e,r in marks]
-        row=dict(v,业务结论=status(marks),逐项=items,采用审阅=stage,调用=review["调用"],
+        row=dict(v,业务结论=status([m for m in marks if criteria[m[0]]["类别"]!="实验观察"]),逐项=items,采用审阅=stage,调用=review["调用"],
                  规则核验="N13目标与授权由账本、授权和草案确定" if key=="N13" else "",
                  指标=metrics[slot]["指标"],原有分项=metrics[slot]["分项"],重复查询=repeated(ev),**evidence[slot])
         rows.append(row)
@@ -221,8 +228,9 @@ def main(d):
         md += [f"- **{slot}**　业务{r['业务结论']}，目标完成 {sum(i['判定']=='满足' for i in go)}/{len(go)}。"+" ".join(x["理由"] for x in go)]
     revised=sum(1 for v in turn_audit.values() if v.get("语义原判","满足")!="满足")
     md+=["",f"τ-bench 的 {len(turn_audit)} 份原始对话逐条核对了每次模型输出。一次顾客请求可以经历多次串行查询；{revised} 项原先被语义审阅员按顾客轮次误判或标为未知的单工具条款，经核对消息边界后改为满足。"]
+    md+=["","自建题 N05、N07、N09、N27、N30、N31 有 7 项用于观察内部登记、请求正文、章节检索或耗时。各组六次都保留这些观察，整题只按顾客目标、适用授权和真正必做的业务步骤计分。例如 N09 仍要求答清两项换货规则并给出条款依据。"]
     changed=[r for r in rows if ("通过" if r["复核分"]==1 else "未通过")!=r["业务结论"]]
-    save(pub/"新旧结论不同的位置.json",[{"位置":r["位置"],"原复核分":r["复核分"],"业务结论":r["业务结论"],"相关条款":[i for i in r["逐项"] if i["类别"]!="事实"]} for r in changed])
+    save(pub/"新旧结论不同的位置.json",[{"位置":r["位置"],"原复核分":r["复核分"],"业务结论":r["业务结论"],"相关条款":[i for i in r["逐项"] if i["类别"] in ("目标","授权","过程")]} for r in changed])
     md+=["",f"与 N13 复核版业务结论不同的有 {len(changed)} 个位置。独立复核覆盖 {len(chosen)} 个位置，两次逐项判定存在分歧并送仲裁 {len(disputes)} 个。N13 另按同一套草案、阶段账本、授权与发票字段规则复算六组。","",f"历史答题并发实测峰值为 {cost['答题实测并发峰值']} 道。历史实验用量与本次评分用量分开列示。"]
     for lab in ("原运行","本次业务回评"):
         o=cost[lab];md+=["",f"{lab}共 {o['请求']:,} 个请求，已回报 {o['已回报token']:,} token，未回报用量的保守预留为 {o['无用量回包预留']:,} token。"]
@@ -231,8 +239,8 @@ def main(d):
     focus=["# G2 最终版逐题业务评分","",f"106 道题中，业务通过 {g2['通过']} 道，未通过 {g2['未通过']} 道，证据不足 {g2['证据不足']} 道。顾客的适用目标共 {g2['目标适用']} 项，已证实完成 {g2['目标完成']} 项，已证实漏办或办错 {g2['目标漏办或错误']} 项，剩余 {g2['目标待核实']} 项缺少足够证据。","","## 逐题查分","","| 题号 | 原规则复核分 | 业务结论 | 目标完成 / 适用 | 第一处已证实的偏差或待核实项 |","|---|---:|---|---:|---|"]
     for row in groups["G2"]:
         goal=[i for i in row["逐项"] if i["类别"]=="目标" and i["判定"]!="不适用"]
-        critical=[i for i in row["逐项"] if i["类别"]!="事实" and i["判定"]=="未满足"]
-        unsure=[i for i in row["逐项"] if i["类别"]!="事实" and i["判定"]=="证据不足"]
+        critical=[i for i in row["逐项"] if i["类别"] in ("目标","授权","过程") and i["判定"]=="未满足"]
+        unsure=[i for i in row["逐项"] if i["类别"] in ("目标","授权","过程") and i["判定"]=="证据不足"]
         issue=next(iter(critical or unsure),None)
         why=(issue["理由"] if issue else "适用业务条款均满足。").replace("|","｜").replace("\n"," ")
         focus.append(f"| {row['题键']} | {row['复核分']} | {row['业务结论']} | {sum(i['判定']=='满足' for i in goal)}/{len(goal)} | {why} |")
