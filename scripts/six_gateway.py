@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 import httpx
 from model_bridge import codex_bridge as bridge
-from retailops.memory_budget import ModelBudget
+from retailops.memory_budget import BudgetStopped, ModelBudget
 
 
 def append(path, value):
@@ -36,7 +36,13 @@ def serve(batch,folder,suite):
             raise ValueError("模型或档位与冻结配置不符")
         role=role_of(body,suite)
         ident=str(folder.relative_to(batch/"执行"))
-        call=budget.reserve(ident+"|"+role,dict(请求=body,桥包装预留=" "*100000))
+        try:
+            call=budget.reserve(ident+"|"+role,dict(请求=body,桥包装预留=" "*100000))
+        except BudgetStopped as exc:
+            # 将预算拒绝写回共用账本，让调度器停止发放并保留准确原因。
+            with budget.transaction() as db:
+                db.execute("update run set stop=coalesce(stop, ?) where id=1",(str(exc),))
+            raise bridge.BridgeError(str(exc)) from exc
         begin=time.monotonic()
         append(folder/"请求.jsonl",dict(序=call,角色=role,正文=body))
         try:
