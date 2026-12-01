@@ -16,6 +16,8 @@ def append(path, value):
 
 def role_of(body, suite):
     system="\n".join(str(m.get("content","")) for m in body["messages"] if m["role"]=="system")
+    if "固定顾客的文字授权核对员" in system:
+        return "顾客"
     names={s["function"]["name"] for s in body.get("tools",[]) or []}
     if "propose_plan" in names or "customer service agent" in system.lower() or "find_user_id_by_email" in names:
         return "客服"

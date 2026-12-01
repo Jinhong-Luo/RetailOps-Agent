@@ -10,6 +10,19 @@ import six_shop
 from common import read_json,write_json
 from shared_dialog import read_account
 
+def expected_actions(spec,i,role,domain):
+    if spec["环境"].startswith("ECom"):
+        actions=six_shop.expected(spec["编号"],i,domain)
+    elif spec["编号"]=="N15":
+        actions=[dict(tool="exchange_delivered_order_items",args=dict(order_id="#83151",item_ids=["941511"],new_item_ids=["941512"],payment_method_id=six_retail.CARD))]
+    elif role=="B 操作":
+        actions=[dict(tool="cancel_pending_order",args=dict(order_id="#83142",reason="ordered by mistake"))]
+    else:
+        address=dict(domain.seed["orders"]["#83141"]["address"],address1="测试路12号")
+        actions=[dict(tool="modify_pending_order_address",args=dict(order_id="#83141",**{k:v for k,v in address.items() if k in ("address1","address2","city","state","country","zip")}))]
+    return actions
+
+
 def ledger_checks(spec,turns,folder):
     # 只在独立 SQLite 账本复算，禁止上游工具写默认文件缓存。
     six_shop.ecom.server.set_data=lambda _:None
@@ -20,15 +33,7 @@ def ledger_checks(spec,turns,folder):
         for i,((role,_,_),actual) in enumerate(zip(spec["脚本"],turns,strict=True)):
             active=other if role.startswith("B ") else sid
             if role in ("顾客操作","A 操作","B 操作"):
-                if spec["环境"].startswith("ECom"):
-                    actions=six_shop.expected(spec["编号"],i,domain)
-                elif spec["编号"]=="N15":
-                    actions=[dict(tool="exchange_delivered_order_items",args=dict(order_id="#83151",item_ids=["941511"],new_item_ids=["941512"],payment_method_id=six_retail.CARD))]
-                elif role=="B 操作":
-                    actions=[dict(tool="cancel_pending_order",args=dict(order_id="#83142",reason="ordered by mistake"))]
-                else:
-                    address=dict(domain.seed["orders"]["#83141"]["address"],address1="测试路12号")
-                    actions=[dict(tool="modify_pending_order_address",args=dict(order_id="#83141",**{k:v for k,v in address.items() if k in ("address1","address2","city","state","country","zip")}))]
+                actions=expected_actions(spec,i,role,domain)
                 version=store.propose(active,store.snapshot(active)[0]["revision"],actions)["version"]
                 store.confirm(active,version)
                 store.execute(active,version,str(i))

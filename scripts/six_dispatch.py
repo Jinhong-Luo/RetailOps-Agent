@@ -55,7 +55,7 @@ def run(batch):
         previous=read_json(frozen)
         if previous["提交"]!=cfg["提交"]:
             touched=subprocess.check_output(["git","-C",str(ROOT),"diff","--name-only",previous["提交"],cfg["提交"]],text=True).splitlines()
-            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py","scripts/six_native_readonly.py","scripts/six_native_check.py","scripts/six_gateway.py","runtime/official_service.py"]):
+            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py","scripts/six_native_readonly.py","scripts/six_native_check.py","scripts/six_gateway.py","runtime/official_service.py","scripts/six_native_write_check.py"]):
                 version=dict(原受测提交=previous["提交"],评测运行器=cfg["提交"],文件=touched)
                 write_json(out/("评分修订-"+cfg["提交"][:10]+".json"),version)
                 cfg["提交"]=previous["提交"]
@@ -69,7 +69,11 @@ def run(batch):
     native_file=out/"原生纯咨询离线接入.json"
     native_set=set(read_json(native_file)["题号"]) if native_file.is_file() else set()
     grant_path=out/"单次补跑上限.json"
+    fill_missing=(out/"持续补齐.json").is_file()
     retry_limits=read_json(grant_path) if grant_path.exists() else {}
+    writes_file=out/"原生写入离线接入.json"
+    if writes_file.is_file():
+        native_set.update(read_json(writes_file)["题号"])
     held=[]
     done=set()
     for pos in plan["正式对话位置"]:
@@ -79,6 +83,8 @@ def run(batch):
             held.append(dict(job,原因="原生自建跨题卡的文字授权和等价写账尚待验收"))
         elif verified(root/pos["位置"],pos["位置"]):
             done.add(pos["位置"])
+        elif fill_missing:
+            pending[q].append(job)
         elif pos["位置"] in retry_limits:
             # 尝试目录在派发前创建，跨进程重启也只消费一次补跑机会。
             number=max((int(f.name[2:]) for f in (root/pos["位置"]).glob("尝试*")),default=0)
@@ -122,7 +128,9 @@ def run(batch):
             else:
                 event("无分",job)
                 if (folder/"上游异常.json").exists() and not ledger.summary()["停止原因"]:
-                    if int(folder.name[2:]) < retry_limits.get(job["位置"],3):
+                    if fill_missing:
+                        pending[q].append(job)
+                    elif int(folder.name[2:]) < retry_limits.get(job["位置"],3):
                         pending[q].insert(0,job)
                     else:
                         unresolved.append(dict(位置=job["位置"],原因="本位置尝试次数已用尽，未返回有效评分"))
