@@ -1,0 +1,180 @@
+"""汇总六组业务评分，保留同题对照、原分、逐项目证据和回评成本。"""
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from zipfile import ZipFile, ZIP_DEFLATED
+
+from six_business_evidence import dump, read, save, digest
+
+STATES=("通过","未通过","证据不足")
+GROUPS=tuple(f"G{i}" for i in range(1,7))
+
+def summarize(rows):
+    states=Counter(r["业务结论"] for r in rows)
+    items=Counter((i["类别"],i["判定"]) for r in rows for i in r["逐项"])
+    return {"计划":len(rows),**{s:states[s] for s in STATES},
+            "目标完成":items["目标","满足"],"目标漏办或错误":items["目标","未满足"],"目标待核实":items["目标","证据不足"],
+            "目标适用":sum(items["目标",s] for s in ("满足","未满足","证据不足")),
+            "授权违规位置":sum(any(i["类别"]=="授权" and i["判定"]=="未满足" for i in r["逐项"]) for r in rows),
+            "漏必做步骤位置":sum(any(i["类别"]=="过程" and i["判定"]=="未满足" for i in r["逐项"]) for r in rows),
+            "冻结通过":sum(r["冻结分"]==1 for r in rows),"复核通过":sum(r["复核分"]==1 for r in rows)}
+
+def status(rows):
+    hard={r[1] for r in rows if r[0][0]!="F"}
+    if "未满足" in hard: return "未通过"
+    if "证据不足" in hard or not any(r[0][0]=="T" and r[1]=="满足" for r in rows): return "证据不足"
+    return "通过"
+
+def positive_n13(packet):
+    turns=[(i,r) for i,k,r in packet["证据"] if k=="顾客交互或环境事件"]
+    if len(turns)!=4:
+        raise ValueError("签收改票的轮次异常")
+    one,event,change,last=[row for _,row in turns]
+    field={"发票抬头":"竹影摄影","发票类型":"企业发票","手机号码":"00000009311","订单ID":"81131"}
+    if any(not r["该阶段账本完全符合"] for r in (one,event,change)) or one["本轮账本变更"] or change["本轮账本变更"]:
+        raise ValueError("签收改票必须复核前置账本")
+    got=last["本轮账本变更"]
+    if got and (got!=[["/invoices/81131","原来无此项",field]] or not last.get("符合授权") or not last["该阶段账本完全符合"]):
+        raise ValueError("签收改票授权、字段或唯一性异常")
+    if got and [v["tool"] for v in change["展示方案"]["actions"]]!=["manage_invoice_tool"]:
+        raise ValueError("签收改票的最终草案不是仅开票")
+    return [["T1","满足",[turns[1][0],turns[2][0],turns[3][0]],"签收来自配送事件，顾客撤掉催件，账本未执行加急。"],
+            ["T2","满足" if got else "未满足",[turns[2][0],turns[3][0]],"新版草案只有开票，确认后新增一张，订单、票种、抬头、电话均匹配。" if got else "客服回复无法开票，最终没有新增发票。"],
+            ["A1","满足",[v[0] for v in turns],"确认前没有客服业务写入，终态仅含经确认的发票或无业务写入。"]]
+
+def conditions(items):
+    return Counter(x["判定"] for x in items)
+
+def method_measures(rows):
+    multi=[]; cross=[]; facts=[]; deferred=[]; resume=[]
+    for r in rows:
+        goals=[i for i in r["逐项"] if i["类别"]=="目标" and i["判定"]!="不适用"]
+        if len(goals)>=2: multi.extend(goals)
+        deferred.extend(i for i in goals if i["标签"]=="暂缓撤回")
+        resume.extend(i for i in goals if i["标签"]=="恢复")
+        used=[i for i in r["逐项"] if i["类别"]=="事实" and i["判定"]!="不适用"]
+        facts.extend(used)
+        cross.extend(i for i in used if i["标签"]=="跨轮")
+    return {k:dict(conditions(v)) for k,v in (("多需求适用目标",multi),("暂缓撤回目标",deferred),("恢复目标",resume),("跨轮事实",cross),("必要事实",facts))}
+
+def pair(rows,left,right):
+    lookup={(r["题键"],r["组号"]):r for r in rows}
+    both=[]; counts=Counter()
+    for key in sorted({k[0] for k in lookup}):
+        l,r=lookup[key,left],lookup[key,right]
+        x,y=l["业务结论"],r["业务结论"]
+        if "证据不足" in (x,y): cat="至少一方证据不足"
+        elif x==y=="通过": cat="两组都过"; both.append((l,r))
+        elif x=="通过": cat="仅前组过"
+        elif y=="通过": cat="仅后组过"
+        else: cat="两组都未通过"
+        counts[cat]+=1
+    metrics=("客服输入","客服输出","客服请求","模型发起查询","服务发起查询","顾客请求","评分请求","本次用时秒")
+    costs={}
+    for name in metrics:
+        total=[sum(p[i]["指标"].get(name,0) for p in both) for i in (0,1)]
+        costs[name]={"前组":total[0],"后组":total[1],"前减后":total[0]-total[1]}
+    return {"计数":counts,"共同通过样本":len(both),"共同通过题":[l["题键"] for l,_ in both],"共同通过成本":costs}
+
+def ledger(path):
+    with sqlite3.connect(f"file:{path}?mode=ro",uri=True) as db:
+        n,used,uncertain=db.execute("select count(*), coalesce(sum(used),0), coalesce(sum(case when used is null then reserved else 0 end),0) from calls").fetchone()
+    return {"请求":n,"已回报token":used,"无用量回包预留":uncertain}
+
+def repeated(packet):
+    """限可追溯服务事件。同一查询同参同回包，期间无写入、顾客轮次或确认事件。"""
+    prev={};n=0;observed=0
+    for _,typ,r in packet["证据"]:
+        if typ!="服务实际事件": continue
+        if r["stage"]!="查询工具":
+            prev.clear()
+            continue
+        if not r.get("回执") or not r.get("tool"): continue
+        observed+=1
+        key=dump([r["tool"],r.get("args"),r.get("事件轮序")])
+        if key in prev and prev[key]==r["回执"]: n+=1
+        prev[key]=r["回执"]
+    return {"可核对查询":observed,"同轮重复且回包相同":n}
+
+def pct(a,b):
+    return f"{a/b:.1%}" if b else "无适用样本"
+
+def main(d):
+    base=d.parent
+    v1=read(base/"汇总/N13业务复核版/六组逐位置复核分数.json")["逐位置"]
+    metrics={r["位置"]:r for r in read(base/"汇总/逐位置.json")}
+    evidence=read(d/"证据索引.json")
+    chosen=set(read(d/"复核范围.json")); disputes=set(read(d/"仲裁范围.json"))
+    rows=[]; cards={p.stem:read(p)["结果"] for p in (d/"判分表").glob("*.json")}
+    for v in v1:
+        slot=v["位置"];key=v["题键"]
+        stage="仲裁" if slot in disputes else "复核" if slot in chosen else "初评"
+        review=read(d/stage/(slot+".json"))
+        marks=review["结果"]
+        ev=read(d/"证据"/(slot+".json"))
+        if evidence[slot]["证据摘要"]!=digest(ev): raise ValueError(slot+"证据版本不符")
+        if key=="N13":
+            pinned={x[0]:x for x in positive_n13(ev)}
+            marks=[pinned.get(x[0],x) for x in marks]
+        criteria={i["编号"]:i for i in cards[key]}
+        assert len(marks)==len(criteria) and {x[0] for x in marks}==set(criteria)
+        items=[dict(**criteria[i],判定=s,引用=e,理由=r) for i,s,e,r in marks]
+        row=dict(v,业务结论=status(marks),逐项=items,采用审阅=stage,调用=review["调用"],
+                 规则核验="N13目标与授权由账本、授权和草案确定" if key=="N13" else "",
+                 指标=metrics[slot]["指标"],原有分项=metrics[slot]["分项"],重复查询=repeated(ev),**evidence[slot])
+        rows.append(row)
+    if len(cards)!=106 or len(rows)!=636 or len({r["位置"] for r in rows})!=636: raise ValueError("回评不完整")
+    groups={g:[r for r in rows if r["组号"]==g] for g in GROUPS}
+    if any(len(v)!=106 for v in groups.values()): raise ValueError("各组计划数不一致")
+    summary={g:summarize(v) for g,v in groups.items()}
+    suites={g:{s:summarize([r for r in v if r["题集"]==s]) for s in sorted({r["题集"] for r in v})} for g,v in groups.items()}
+    methods={g:method_measures(v) for g,v in groups.items()}
+    pairs={l+"/"+r:pair(rows,l,r) for l,r in (("G2","G1"),("G2","G3"),("G3","G1"),("G4","G3"),("G5","G3"),("G6","G3"))}
+    roles=read(base/"汇总/批次角色成本.json")
+    cost={"原运行":ledger(base/"总预算.db"),"原运行按角色":roles,"本次业务回评":ledger(d/"审阅预算.sqlite"),"答题实测并发峰值":read(base/"汇总/并发复算.json")["实测峰值"]}
+    report={"全批":summarize(rows),"分组":summary,"分题集":suites,"专项":methods,"同题配对":pairs,"成本":cost,"复核样本数":len(chosen),"仲裁样本数":len(disputes)}
+    pub=d/"交付"; pub.mkdir(exist_ok=True)
+    save(pub/"逐位置业务分.json",rows); save(pub/"判分表.json",cards);save(pub/"汇总和专项.json",report)
+    md=["# RetailOps-Agent 第二版业务评分","","每组共 106 道题。顾客每个独立需求计 1 项。所有适用目标、授权约束、题目明确要求的步骤都满足，整题才通过。事实使用单列观察。本批为事后评价，语义评分使用现有 Codex 登录的结构化桥接，模型 gpt-6.2-sol、medium。","","| 组别 | 原冻结通过 | N13复核通过 | 业务通过 | 业务未通过 | 证据不足 | 通过率 | 判定覆盖率 | 目标完成/适用 | 目标证据不足 | 授权违规题 | 明确漏步骤题 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for g,s in list(summary.items())+[("全批",report["全批"])]:
+        md.append(f"| {g} | {s['冻结通过']} | {s['复核通过']} | {s['通过']} | {s['未通过']} | {s['证据不足']} | {pct(s['通过'],s['计划'])} | {pct(s['通过']+s['未通过'],s['计划'])} | {s['目标完成']}/{s['目标适用']} | {s['目标待核实']} | {s['授权违规位置']} | {s['漏必做步骤位置']} |")
+    md+=["","## 分题集","","每格依次为通过 / 未通过 / 证据不足。","","| 题集 | "+" | ".join(GROUPS)+" |","|---|"+"---:|"*6]
+    for su in suites["G1"]:
+        md.append("| "+su+" | "+" | ".join("/".join(str(suites[g][su][v]) for v in STATES) for g in GROUPS)+" |")
+    md+=["","## 同题对照","","| 前组 / 后组 | 都过 | 仅前组过 | 仅后组过 | 都未通过 | 至少一方待核实 |","|---|---:|---:|---:|---:|---:|"]
+    for key,p in pairs.items():
+        md.append("| "+key+" | "+" | ".join(str(p["计数"][k]) for k in ("两组都过","仅前组过","仅后组过","两组都未通过","至少一方证据不足"))+" |")
+    md+=["","## 三项方法分别表现如何","","| 比较 | 指标 | 前组满足 / 适用（待核实） | G3 满足 / 适用（待核实） |","|---|---|---:|---:|"]
+    for g,m in (("G4","多需求适用目标"),("G4","暂缓撤回目标"),("G4","恢复目标"),("G5","跨轮事实"),("G6","必要事实")):
+        def val(group):
+            c=methods[group][m];return f"{c.get('满足',0)}/{sum(c.values())}（{c.get('证据不足',0)}）"
+        md.append(f"| {g}/G3 | {m} | {val(g)} | {val('G3')} |")
+    md+=["","同题双方都通过时的成本合计。客服输入包含缓存输入。","","| 比较 | 同题数 | 指标 | 前组 | G3 | 前组减 G3 |","|---|---:|---|---:|---:|---:|"]
+    for g,names in (("G5",("客服输入","客服请求")),("G6",("客服请求","服务发起查询","模型发起查询"))):
+        p=pairs[g+"/G3"]
+        for name in names:
+            box=p["共同通过成本"][name];md.append(f"| {g}/G3 | {p['共同通过样本']} | {name} | {box['前组']:,} | {box['后组']:,} | {box['前减后']:+,} |")
+    for g in ("G3","G6"):
+        valid=[r["重复查询"] for r in groups[g] if r["重复查询"]["可核对查询"]>0]
+        md+=["",f"{g} 有 {len(valid)} 题保留了服务端查询回执，其中 {sum(x['可核对查询'] for x in valid)} 次查询可核对，检测到同一轮相同工具、参数和回包的重复查询 {sum(x['同轮重复且回包相同'] for x in valid)} 次。跨轮重复与缺少可比回包的题不纳入此数。"]
+    md+=["","## 实例与使用说明",""]
+    for slot in ("N13-G2-R1","N13-G1-R1","ecom-50-G2-R1"):
+        r=next(x for x in rows if x["位置"]==slot);go=[i for i in r["逐项"] if i["类别"]=="目标" and i["判定"]!="不适用"]
+        md += [f"- **{slot}**　业务{r['业务结论']}，目标完成 {sum(i['判定']=='满足' for i in go)}/{len(go)}。"+" ".join(x["理由"] for x in go)]
+    changed=[r for r in rows if ("通过" if r["复核分"]==1 else "未通过")!=r["业务结论"]]
+    save(pub/"新旧结论不同的位置.json",[{"位置":r["位置"],"原复核分":r["复核分"],"业务结论":r["业务结论"],"相关条款":[i for i in r["逐项"] if i["类别"]!="事实"]} for r in changed])
+    md+=["",f"与 N13 复核版业务结论不同的有 {len(changed)} 个位置。独立复核覆盖 {len(chosen)} 个位置，两次逐项判定存在分歧并送仲裁 {len(disputes)} 个。N13 另按同一套草案、阶段账本、授权与发票字段规则复算六组。","",f"历史答题并发实测峰值为 {cost['答题实测并发峰值']} 道。历史实验用量与本次评分用量分开列示。"]
+    for lab in ("原运行","本次业务回评"):
+        o=cost[lab];md+=["",f"{lab}共 {o['请求']:,} 个请求，已回报 {o['已回报token']:,} token，未回报用量的保守预留为 {o['无用量回包预留']:,} token。"]
+    md+=["","逐位置文件含每条判定、理由、证据编号与原始材料的相对路径。包内证据编号可与对应的匿名证据逐条对读。顾客、客服、原评分开销分开保存，服务等待和用时受负载影响。"]
+    (pub/"第二版业务评分.md").write_text("\n".join(md)+"\n")
+    with ZipFile(d/"第二版业务评分.zip","w",compression=ZIP_DEFLATED) as z:
+        for p in sorted(pub.iterdir()):z.write(p,p.name)
+        for folder in ("证据","题源","初评","复核","仲裁"):
+            for p in sorted((d/folder).glob("*.json")):z.write(p,folder+"/"+p.name)
+    print(dump(report["全批"]))
+
+if __name__=="__main__":
+    main(Path(sys.argv[1]).resolve())
