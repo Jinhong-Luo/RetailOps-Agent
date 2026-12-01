@@ -57,8 +57,8 @@ class OfficialService(LLMAgent):
         self.store = Store(Path(self.tmp.name) / "service.db", domain())
         self.loop = asyncio.new_event_loop()
         self.http = httpx.AsyncClient(base_url=os.environ["OPENAI_API_BASE"].rstrip("/")+"/",
-            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=120,trust_env=False)
-        self.agent = Agent(self.store, self)
+            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=600 if os.getenv("RETAILOPS_SIX_TIMING") else 120,trust_env=False)
+        self.agent = Agent(self.store, self, timeout=None if os.getenv("RETAILOPS_SIX_TIMING") else 120)
         self.task = self.pause = self.out = self.sid = self.version = None
         self.writes = []
 

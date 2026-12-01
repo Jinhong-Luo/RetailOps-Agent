@@ -55,7 +55,7 @@ def run(batch):
         previous=read_json(frozen)
         if previous["提交"]!=cfg["提交"]:
             touched=subprocess.check_output(["git","-C",str(ROOT),"diff","--name-only",previous["提交"],cfg["提交"]],text=True).splitlines()
-            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py","scripts/six_native_readonly.py","scripts/six_native_check.py","scripts/six_gateway.py"]):
+            if set(touched)<=set(["scripts/six_score.py","scripts/six_worker.py","scripts/six_dispatch.py","scripts/six_native_readonly.py","scripts/six_native_check.py","scripts/six_gateway.py","runtime/official_service.py"]):
                 version=dict(原受测提交=previous["提交"],评测运行器=cfg["提交"],文件=touched)
                 write_json(out/("评分修订-"+cfg["提交"][:10]+".json"),version)
                 cfg["提交"]=previous["提交"]

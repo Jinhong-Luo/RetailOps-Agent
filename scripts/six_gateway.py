@@ -50,7 +50,12 @@ def serve(batch,folder,suite):
         except BaseException as exc:
             reason=str(exc)
             limited=any(x in reason.lower() for x in ("usage limit","rate limit","quota","usage_limit","429"))
-            budget.finish(call,httpx.Response(429 if limited else 502,text=reason))
+            if isinstance(exc,bridge.BridgeError) and reason=="Codex 请求超时":
+                # 本地单次生成超时，用量未知，保留预留；其他会话可继续。
+                with budget.transaction() as db:
+                    db.execute("update calls set status=? where id=? and used is null",("桥接生成超时",call))
+            else:
+                budget.finish(call,httpx.Response(429 if limited else 502,text=reason))
             append(folder/"异常.jsonl",dict(序=call,角色=role,说明=reason,秒=time.monotonic()-begin))
             raise
         budget.finish(call,httpx.Response(200,json={"usage":{"total_tokens":usage.get("totalTokens") if usage else None}}))
@@ -67,7 +72,7 @@ def serve(batch,folder,suite):
             tmp.replace(folder/"端口")
     bridge.BridgeServer=Server
     sys.argv=[__file__,"--port","0","--codex",os.environ["RETAILOPS_CODEX_BIN"],
-              "--runtime-dir",str(folder/"桥运行"),"--timeout","180","--default-effort","medium"]
+              "--runtime-dir",str(folder/"桥运行"),"--timeout","360","--default-effort","medium"]
     bridge.main()
 
 if __name__=="__main__":

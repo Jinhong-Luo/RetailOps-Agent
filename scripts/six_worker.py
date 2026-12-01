@@ -50,7 +50,7 @@ def tau(task,key,folder):
         cfg["agent"]="llm_agent"
         cfg.pop("user",None)
     env=child_env(cfg)
-    env.update(RETAILOPS_OFFICIAL_SERVICE=str(int(key!="G1")),RETAILOPS_CUSTOMER_BUTTON=str(int(key!="G1")),
+    env.update(RETAILOPS_SIX_TIMING="1",RETAILOPS_OFFICIAL_SERVICE=str(int(key!="G1")),RETAILOPS_CUSTOMER_BUTTON=str(int(key!="G1")),
                RETAILOPS_ALIGNED_TRACE=str(folder/"事件.json"),LITELLM_LOCAL_MODEL_COST_MAP="True",
                PYTHONPATH=os.pathsep.join(map(str,[ROOT/"runtime",ROOT,UPSTREAM/"src"])))
     with (folder/"原生.log").open("a") as log:
