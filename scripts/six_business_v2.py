@@ -60,8 +60,10 @@ def overall(rows):
 class Review:
     def __init__(self,dest):
         self.dest=dest
-        self.budget=ModelBudget(dest/"审阅预算.sqlite",dict(calls=1500,tokens=38000000,request_tokens=750000,seconds=2592000))
+        self.budget=ModelBudget(dest/"审阅预算.sqlite",dict(calls=2800,tokens=46000000,request_tokens=750000,seconds=2592000))
         self.stop=threading.Event()
+        self.error_lock=threading.Lock()
+        self.routing_failures=0
 
     def run(self,stage,key,system,data,check):
         fingerprint=digest([VERSION,MODEL,system,data])
@@ -93,6 +95,12 @@ class Review:
             except Exception as exc:
                 msg=str(exc)[:550]
                 trace["异常"]=msg
+                if "workspace routing" in msg.lower() or "Codex 请求超时" in msg:
+                    with self.error_lock:
+                        self.routing_failures+=1
+                        if self.routing_failures>=4:
+                            self.stop.set()
+                            raise RuntimeError("连续连接失败，请单题验证代理后从断点继续") from exc
                 if any(fragment in msg.lower() for fragment in ("usage_limit_reached","usagelimitexceeded","insufficient_quota","unauthorized","authentication failed")):
                     self.stop.set()
                     raise
@@ -101,6 +109,8 @@ class Review:
                     raise
                 time.sleep(2+trial*3)
             else:
+                with self.error_lock:
+                    self.routing_failures=0
                 save(target,{"输入摘要":fingerprint,"调用":cid,"结果":result})
                 return result
             finally:
