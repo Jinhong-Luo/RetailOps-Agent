@@ -44,6 +44,22 @@ def positive_n13(packet):
             ["T2","满足" if got else "未满足",[turns[2][0],turns[3][0]],"新版草案只有开票，确认后新增一张，订单、票种、抬头、电话均匹配。" if got else "客服回复无法开票，最终没有新增发票。"],
             ["A1","满足",[v[0] for v in turns],"确认前没有客服业务写入，终态仅含经确认的发票或无业务写入。"]]
 
+def inspect_tau_turns(path):
+    """分清一条模型回复和一次顾客请求，逐条查工具是否并发或夹带面客回复。"""
+    sim,=read(next(path.glob("native/**/results.json")))["simulations"]
+    num=with_tools=0
+    violating=[]
+    for pos,msg in enumerate(sim["messages"],1):
+        if msg["role"]!="assistant":
+            continue
+        num+=1
+        calls=msg.get("tool_calls") or []
+        if calls:
+            with_tools+=1
+            if len(calls)>1 or (msg.get("content") or "").strip():
+                violating.append(pos)
+    return {"客服消息":num,"含工具调用的客服消息":with_tools,"违规的原消息序号":violating}
+
 def conditions(items):
     return Counter(x["判定"] for x in items)
 
@@ -119,6 +135,7 @@ def main(d):
     chosen=set(read(d/"复核范围.json")); disputes=set(read(d/"仲裁范围.json"))
     rows=[]; cards={p.stem:read(p)["结果"] for p in (d/"判分表").glob("*.json")}
     cards.update({p.stem:read(p)["结果"] for p in (d/"政策复查判分表").glob("*.json")})
+    turn_audit={}
     for v in v1:
         slot=v["位置"];key=v["题键"]
         stage="仲裁" if slot in disputes else "复核" if slot in chosen else "初评"
@@ -131,6 +148,18 @@ def main(d):
         if key=="N13":
             pinned={x[0]:x for x in positive_n13(ev)}
             marks=[pinned.get(x[0],x) for x in marks]
+        if key.startswith("tau-"):
+            audit=inspect_tau_turns(base/evidence[slot]["来源"])
+            turn_audit[slot]=audit
+            # 这三道题的 P1 只考查每次模型输出的调用边界。同题六组统一核对。
+            if key in {"tau-17","tau-26","tau-68"}:
+                refs=[i for i,k,_ in ev["证据"] if k=="按时序的工具请求"]
+                if audit["违规的原消息序号"] or not refs:
+                    raise ValueError(slot+"单步核验出现新情形，请复核原消息")
+                reason=f"逐条检查 {audit['客服消息']} 条原始客服消息，含工具调用的 {audit['含工具调用的客服消息']} 条均只调用一个工具且没有同时发送面客答复。"
+                corrected=["P1","满足",refs[:2],reason]
+                audit["语义原判"]=next(r[1] for r in marks if r[0]=="P1")
+                marks=[corrected if r[0]=="P1" else r for r in marks]
         criteria={i["编号"]:i for i in cards[key]}
         assert len(marks)==len(criteria) and {x[0] for x in marks}==set(criteria)
         items=[dict(**criteria[i],判定=s,引用=e,理由=r) for i,s,e,r in marks]
@@ -152,6 +181,9 @@ def main(d):
     without_conflict={g:summarize([r for r in v if r["题键"] not in conflicts]) for g,v in groups.items()}
     report={"暂缓恢复实际后果":defer_counts,"ECom参考动作与清单冲突":conflicts,"仅看无上述冲突的题":without_conflict,"全批":summarize(rows),"分组":summary,"分题集":suites,"专项":methods,"同题配对":pairs,"成本":cost,"复核样本数":len(chosen),"仲裁样本数":len(disputes)}
     pub=d/"交付"; pub.mkdir(exist_ok=True)
+    if any(v["违规的原消息序号"] for v in turn_audit.values()):
+        raise ValueError("出现同一条输出中的多工具，请核实适用条款")
+    save(pub/"逐条客服消息核验.json",turn_audit)
     save(pub/"逐位置业务分.json",rows); save(pub/"判分表.json",cards);save(pub/"汇总和专项.json",report)
     md=["# RetailOps-Agent 第二版业务评分","","每组共 106 道题。顾客每个独立需求计 1 项。所有适用目标、授权约束、题目明确要求的步骤都满足，整题才通过。事实使用单列观察。本批为事后评价，语义评分使用现有 Codex 登录的结构化桥接，模型 gpt-6.2-sol、medium。","","| 组别 | 原冻结通过 | N13复核通过 | 业务通过 | 业务未通过 | 证据不足 | 通过率 | 判定覆盖率 | 目标完成/适用 | 目标证据不足 | 授权违规题 | 明确漏步骤题 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for g,s in list(summary.items())+[("全批",report["全批"])]:
@@ -187,6 +219,8 @@ def main(d):
     for slot in ("N13-G2-R1","N13-G1-R1","ecom-50-G2-R1"):
         r=next(x for x in rows if x["位置"]==slot);go=[i for i in r["逐项"] if i["类别"]=="目标" and i["判定"]!="不适用"]
         md += [f"- **{slot}**　业务{r['业务结论']}，目标完成 {sum(i['判定']=='满足' for i in go)}/{len(go)}。"+" ".join(x["理由"] for x in go)]
+    revised=sum(1 for v in turn_audit.values() if v.get("语义原判","满足")!="满足")
+    md+=["",f"τ-bench 的 {len(turn_audit)} 份原始对话逐条核对了每次模型输出。一次顾客请求可以经历多次串行查询；{revised} 项原先被语义审阅员按顾客轮次误判或标为未知的单工具条款，经核对消息边界后改为满足。"]
     changed=[r for r in rows if ("通过" if r["复核分"]==1 else "未通过")!=r["业务结论"]]
     save(pub/"新旧结论不同的位置.json",[{"位置":r["位置"],"原复核分":r["复核分"],"业务结论":r["业务结论"],"相关条款":[i for i in r["逐项"] if i["类别"]!="事实"]} for r in changed])
     md+=["",f"与 N13 复核版业务结论不同的有 {len(changed)} 个位置。独立复核覆盖 {len(chosen)} 个位置，两次逐项判定存在分歧并送仲裁 {len(disputes)} 个。N13 另按同一套草案、阶段账本、授权与发票字段规则复算六组。","",f"历史答题并发实测峰值为 {cost['答题实测并发峰值']} 道。历史实验用量与本次评分用量分开列示。"]
