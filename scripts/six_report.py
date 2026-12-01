@@ -49,6 +49,12 @@ def position(root,row):
             if k.startswith("评分"):
                 del usage[k]
         usage.update(meter(folder))
+    if "评分证据" in result:
+        # 同一轨迹经统一修订重评，位置指标采用最终评分，批次总成本另含首评。
+        for k in list(usage):
+            if k.startswith("评分"):
+                del usage[k]
+        usage.update(meter(root.parent/result["评分证据"]))
     events=read_json(answer/"事件.json") if (answer/"事件.json").exists() else []
     # 原生组从模型回包提取工具调用，其事件按步编号记录。
     if row["组号"]=="G1":
@@ -129,7 +135,7 @@ def report(batch):
         costs=conn.execute("select count(*),coalesce(sum(used),0),coalesce(sum(case when used is null then reserved else 0 end),0) from calls").fetchone()
     cost_groups=defaultdict(Counter)
     seen=set()
-    for base in ("连通","正式"):
+    for base in ("连通","正式","评分复核"):
         for file in (out/base).glob("*/*/回包.jsonl"):
             for r in lines(file):
                 if r["序"] in seen:
