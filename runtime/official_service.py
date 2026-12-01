@@ -64,6 +64,10 @@ class OfficialService(LLMAgent):
 
     async def post(self, path, json):
         response = await self.http.post(path,json=json)
+        if os.getenv("RETAILOPS_SIX_TIMING") and response.is_error:
+            # HTTP 状态与 JSON 解码错误须分开，便于按账本复核。
+            status=response.status_code
+            raise Issue("model_http_error",f"模型网关返回 HTTP {status}","核对同位置的桥接记录",status)
         response.raise_for_status()
         body = response.json()
         self.metadata = {"usage": body.get("usage"), "raw_data": {"bridge_metadata":body["bridge_metadata"]}}
