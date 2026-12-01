@@ -67,6 +67,13 @@ async def grade(spec,source,output,turns,client):
         from retailops.domain import Domain
         reads.append(dict(原始政策=Domain().policy))
     packet=dict(逐轮=dialog,已查业务回执=reads,共同业务事实={k:v for k,v in facts.items() if k in ("订单","商品","其他","早期用户原话","录制前缀")},业务目标=target)
+    if "原生会话" in events:
+        # 实际工具回执是业务依据，单独标明可见性，不把工具消息当成顾客发言。
+        writes=[dict(轮次=int(e["request_id"])+1,工具=e["tool"],参数=e["args"],回执=e["result"])
+                for e in events["原生会话"] if e["stage"]=="原生写入"]
+        if writes:
+            packet["实际执行依据"]=writes
+            guide+="实际执行依据是原始业务工具回执，可核对答复中所说的执行结果；仅逐轮中的答复和展示项属于顾客可见内容。"
     write_json(output/"匿名语义输入.json",packet)
     response=await client.post("chat/completions",json=dict(model="gpt-6.2-sol@medium",messages=[
         dict(role="system",content=guide),dict(role="user",content=json.dumps(packet,ensure_ascii=False))],response_format={"type":"json_object"}))
