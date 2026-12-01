@@ -105,6 +105,12 @@ def main(d):
     base=d.parent
     if not (d/"政策复查完成.json").is_file():
         raise RuntimeError("等待ECom政策清单复查，暂缓发行")
+    if not (d/"暂缓专项完成.json").is_file():
+        raise RuntimeError("等待暂缓和恢复的真实操作核对")
+    defer_counts={g:Counter() for g in ("G3","G4")}
+    for f in (d/"暂缓恢复专项").glob("*.json"):
+        group=f.stem.rsplit("-",2)[1]
+        defer_counts[group].update(r[1] for r in read(f)["结果"])
     conflicts=read(d/"清单冲突题.json")
     e_chosen=set(read(d/"政策复查复核范围.json")); e_disputes=set(read(d/"政策复查仲裁范围.json"))
     v1=read(base/"汇总/N13业务复核版/六组逐位置复核分数.json")["逐位置"]
@@ -144,7 +150,7 @@ def main(d):
     chosen={s for s in chosen if not s.startswith("ecom-")}|e_chosen
     disputes={s for s in disputes if not s.startswith("ecom-")}|e_disputes
     without_conflict={g:summarize([r for r in v if r["题键"] not in conflicts]) for g,v in groups.items()}
-    report={"ECom参考动作与清单冲突":conflicts,"仅看无上述冲突的题":without_conflict,"全批":summarize(rows),"分组":summary,"分题集":suites,"专项":methods,"同题配对":pairs,"成本":cost,"复核样本数":len(chosen),"仲裁样本数":len(disputes)}
+    report={"暂缓恢复实际后果":defer_counts,"ECom参考动作与清单冲突":conflicts,"仅看无上述冲突的题":without_conflict,"全批":summarize(rows),"分组":summary,"分题集":suites,"专项":methods,"同题配对":pairs,"成本":cost,"复核样本数":len(chosen),"仲裁样本数":len(disputes)}
     pub=d/"交付"; pub.mkdir(exist_ok=True)
     save(pub/"逐位置业务分.json",rows); save(pub/"判分表.json",cards);save(pub/"汇总和专项.json",report)
     md=["# RetailOps-Agent 第二版业务评分","","每组共 106 道题。顾客每个独立需求计 1 项。所有适用目标、授权约束、题目明确要求的步骤都满足，整题才通过。事实使用单列观察。本批为事后评价，语义评分使用现有 Codex 登录的结构化桥接，模型 gpt-6.2-sol、medium。","","| 组别 | 原冻结通过 | N13复核通过 | 业务通过 | 业务未通过 | 证据不足 | 通过率 | 判定覆盖率 | 目标完成/适用 | 目标证据不足 | 授权违规题 | 明确漏步骤题 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -169,6 +175,11 @@ def main(d):
         p=pairs[g+"/G3"]
         for name in names:
             box=p["共同通过成本"][name];md.append(f"| {g}/G3 | {p['共同通过样本']} | {name} | {box['前组']:,} | {box['后组']:,} | {box['前减后']:+,} |")
+    md+=["","暂缓与撤回的落账后果另按相同证据检查。分母为轨迹能明确判断的应停机会。","","| 组别 | 应停机会 | 仍实际执行 | 仅误拟草案 | 正确恢复 / 明确应恢复 | 证据不足 |","|---|---:|---:|---:|---:|---:|"]
+    for g,k in defer_counts.items():
+        pauses=sum(k[x] for x in ("应停且实际执行","应停且仅误拟草案","应停且未执行"))
+        resumes=k["应恢复且已正确恢复"]+k["应恢复但未正确恢复"]
+        md.append(f"| {g} | {pauses} | {k['应停且实际执行']} | {k['应停且仅误拟草案']} | {k['应恢复且已正确恢复']}/{resumes} | {k['证据不足']} |")
     for g in ("G3","G6"):
         valid=[r["重复查询"] for r in groups[g] if r["重复查询"]["可核对查询"]>0]
         md+=["",f"{g} 有 {len(valid)} 题保留了服务端查询回执，其中 {sum(x['可核对查询'] for x in valid)} 次查询可核对，检测到同一轮相同工具、参数和回包的重复查询 {sum(x['同轮重复且回包相同'] for x in valid)} 次。跨轮重复与缺少可比回包的题不纳入此数。"]
@@ -185,7 +196,7 @@ def main(d):
     (pub/"第二版业务评分.md").write_text("\n".join(md)+"\n")
     with ZipFile(d/"第二版业务评分.zip","w",compression=ZIP_DEFLATED) as z:
         for p in sorted(pub.iterdir()):z.write(p,p.name)
-        for folder in ("证据","题源","初评","复核","仲裁","政策复查判分表","政策复查初评","政策复查复核","政策复查仲裁"):
+        for folder in ("证据","题源","初评","复核","仲裁","政策复查判分表","政策复查初评","政策复查复核","政策复查仲裁","暂缓恢复专项"):
             for p in sorted((d/folder).glob("*.json")):z.write(p,folder+"/"+p.name)
     print(dump(report["全批"]))
 
