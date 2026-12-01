@@ -118,4 +118,16 @@ def main(batch,folder,job):
     dest.replace(folder/"结果.json")
 
 if __name__=="__main__":
-    main(*(Path(p).resolve() for p in sys.argv[1:]))
+    import httpx
+    batch,folder,job=(Path(p).resolve() for p in sys.argv[1:])
+    try:
+        main(batch,folder,job)
+    except Exception as exc:
+        # 原生对话、文字授权核对和独立评分共用同一套传输异常记账。
+        # 保留原始异常；调度器只在账本仍允许时重试。
+        status=getattr(exc,"status_code",None)
+        if isinstance(exc,httpx.HTTPStatusError):
+            status=exc.response.status_code
+        if isinstance(exc,httpx.TransportError) or status in (502,503,504):
+            write_json(folder/"上游异常.json",dict(终止="infrastructure_error",异常类型=type(exc).__name__,HTTP状态=status))
+        raise
