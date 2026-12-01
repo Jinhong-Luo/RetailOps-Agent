@@ -68,6 +68,8 @@ def run(batch):
     pending={q:[] for q in order}
     native_file=out/"原生纯咨询离线接入.json"
     native_set=set(read_json(native_file)["题号"]) if native_file.is_file() else set()
+    grant_path=out/"单次补跑上限.json"
+    retry_limits=read_json(grant_path) if grant_path.exists() else {}
     held=[]
     done=set()
     for pos in plan["正式对话位置"]:
@@ -77,6 +79,11 @@ def run(batch):
             held.append(dict(job,原因="原生自建跨题卡的文字授权和等价写账尚待验收"))
         elif verified(root/pos["位置"],pos["位置"]):
             done.add(pos["位置"])
+        elif pos["位置"] in retry_limits:
+            # 尝试目录在派发前创建，跨进程重启也只消费一次补跑机会。
+            number=max((int(f.name[2:]) for f in (root/pos["位置"]).glob("尝试*")),default=0)
+            if number < retry_limits[pos["位置"]]:
+                pending[q].append(job)
         elif len(list((root/pos["位置"]).glob("尝试*/上游异常.json"))) >= 3:
             continue
         else:
@@ -110,10 +117,10 @@ def run(batch):
             else:
                 event("无分",job)
                 if (folder/"上游异常.json").exists() and not ledger.summary()["停止原因"]:
-                    if len(list(folder.parent.glob("尝试*"))) < 3:
+                    if int(folder.name[2:]) < retry_limits.get(job["位置"],3):
                         pending[q].insert(0,job)
                     else:
-                        unresolved.append(dict(位置=job["位置"],原因="上游三次未返回有效评分"))
+                        unresolved.append(dict(位置=job["位置"],原因="本位置尝试次数已用尽，未返回有效评分"))
                         write_json(out/"上游异常未覆盖.json",unresolved)
                 else:
                     stop="位置异常待核对："+job["位置"]
@@ -158,7 +165,7 @@ def run(batch):
                 event("发放",job)
         path=out/"调度状态.tmp"
         write_json(path,dict(时间=time.time(),正式完成=len(done),目标=636,待接入=len(held),在途=list(active),实际峰值=peak,
-                             当前并行上限=launch_cap,停止原因=stop,预算=budget))
+                             当前并行上限=launch_cap,本轮队列已收尾=not active and not any(pending.values()) and not stop,停止原因=stop,预算=budget))
         path.replace(out/"调度状态.json")
         if not active and (stop or not any(pending.values())):
             break
