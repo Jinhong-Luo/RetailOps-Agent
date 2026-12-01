@@ -101,7 +101,12 @@ def run(batch):
             print(json.dumps(dict(时间=time.time(),事件=action,位置=job["位置"],题键=job["题键"],在途不同题=len(active),历史峰值=peak),ensure_ascii=False),file=stream)
     unresolved=[]
     stop=None
-    launch_cap=3
+    # 本批可显式指定固定并发；未配置的批次沿用时延调节。
+    cap_file=out/"固定并行上限.json"
+    fixed_cap=read_json(cap_file) if cap_file.exists() else None
+    if fixed_cap is not None and (type(fixed_cap) is not int or not 1 <= fixed_cap <= cfg["最高不同题"]):
+        raise ValueError("固定并行上限超出冻结范围")
+    launch_cap=fixed_cap or 3
     cadence={}
     sampled=set()
     while True:
@@ -128,7 +133,7 @@ def run(batch):
         stop=budget["停止原因"] or stop
         # 三类题集各一题校准，之后按已完成位置逐级放量。
         suites_done={qs[k.rsplit("-",2)[0]]["题集"] for k in done}
-        if len(suites_done)==3:
+        if fixed_cap is None and len(suites_done)==3:
             for key in done-sampled:
                 for record in (root/key).glob("尝试*/回包.jsonl"):
                     for line in record.read_text().splitlines():
