@@ -33,7 +33,7 @@ def serve(batch,folder,suite):
     budget=ModelBudget(batch/"执行"/"总预算.db",limits)
     original=bridge.CodexSession.complete
 
-    def complete(session,body,effort):
+    def call_once(session,body,effort,allow_format_retry):
         if effort!="medium" or bridge.MODEL!="gpt-6.2-sol":
             raise ValueError("模型或档位与冻结配置不符")
         role=role_of(body,suite)
@@ -52,6 +52,13 @@ def serve(batch,folder,suite):
         except BaseException as exc:
             reason=str(exc)
             limited=any(x in reason.lower() for x in ("usage limit","rate limit","quota","usage_limit","429"))
+            if isinstance(exc,json.JSONDecodeError):
+                # 尚未向业务端交付模型动作，保留原请求的用量预留。
+                with budget.transaction() as db:
+                    db.execute("update calls set status=? where id=? and used is null",("桥接结构化响应无效",call))
+                log="单次异常.jsonl" if allow_format_retry else "异常.jsonl"
+                append(folder/log,dict(序=call,角色=role,说明=reason,秒=time.monotonic()-begin))
+                raise
             if isinstance(exc,bridge.BridgeError) and reason=="Codex 请求超时":
                 # 本地单次生成超时，用量未知，保留预留；其他会话可继续。
                 with budget.transaction() as db:
@@ -64,6 +71,20 @@ def serve(batch,folder,suite):
         append(folder/"回包.jsonl",dict(序=call,角色=role,模型=bridge.MODEL,档位=effort,用量=usage,
             消息=message,秒=time.monotonic()-begin,采样已施加=False))
         return message,usage
+
+    def complete(session,body,effort):
+        try:
+            return call_once(session,body,effort,True)
+        except json.JSONDecodeError:
+            if session.cancelled and session.cancelled():
+                raise
+        # 仅重取没有产生可执行业务动作的响应，每次生成分别预留和结算。
+        with bridge.CodexSession(session.codex,session.runtime_dir,session.timeout) as fresh:
+            fresh.cancelled=session.cancelled
+            result=call_once(fresh,body,effort,False)
+            for name in ("instruction_hashes","thread_ms","generation_ms","parse_ms"):
+                setattr(session,name,getattr(fresh,name))
+            return result
 
     bridge.CodexSession.complete=complete
     class Server(bridge.BridgeServer):
