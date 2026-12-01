@@ -103,14 +103,21 @@ def pct(a,b):
 
 def main(d):
     base=d.parent
+    if not (d/"政策复查完成.json").is_file():
+        raise RuntimeError("等待ECom政策清单复查，暂缓发行")
+    conflicts=read(d/"清单冲突题.json")
+    e_chosen=set(read(d/"政策复查复核范围.json")); e_disputes=set(read(d/"政策复查仲裁范围.json"))
     v1=read(base/"汇总/N13业务复核版/六组逐位置复核分数.json")["逐位置"]
     metrics={r["位置"]:r for r in read(base/"汇总/逐位置.json")}
     evidence=read(d/"证据索引.json")
     chosen=set(read(d/"复核范围.json")); disputes=set(read(d/"仲裁范围.json"))
     rows=[]; cards={p.stem:read(p)["结果"] for p in (d/"判分表").glob("*.json")}
+    cards.update({p.stem:read(p)["结果"] for p in (d/"政策复查判分表").glob("*.json")})
     for v in v1:
         slot=v["位置"];key=v["题键"]
         stage="仲裁" if slot in disputes else "复核" if slot in chosen else "初评"
+        if key.startswith("ecom-"):
+            stage="政策复查仲裁" if slot in e_disputes else "政策复查复核" if slot in e_chosen else "政策复查初评"
         review=read(d/stage/(slot+".json"))
         marks=review["结果"]
         ev=read(d/"证据"/(slot+".json"))
@@ -134,7 +141,10 @@ def main(d):
     pairs={l+"/"+r:pair(rows,l,r) for l,r in (("G2","G1"),("G2","G3"),("G3","G1"),("G4","G3"),("G5","G3"),("G6","G3"))}
     roles=read(base/"汇总/批次角色成本.json")
     cost={"原运行":ledger(base/"总预算.db"),"原运行按角色":roles,"本次业务回评":ledger(d/"审阅预算.sqlite"),"答题实测并发峰值":read(base/"汇总/并发复算.json")["实测峰值"]}
-    report={"全批":summarize(rows),"分组":summary,"分题集":suites,"专项":methods,"同题配对":pairs,"成本":cost,"复核样本数":len(chosen),"仲裁样本数":len(disputes)}
+    chosen={s for s in chosen if not s.startswith("ecom-")}|e_chosen
+    disputes={s for s in disputes if not s.startswith("ecom-")}|e_disputes
+    without_conflict={g:summarize([r for r in v if r["题键"] not in conflicts]) for g,v in groups.items()}
+    report={"ECom参考动作与清单冲突":conflicts,"仅看无上述冲突的题":without_conflict,"全批":summarize(rows),"分组":summary,"分题集":suites,"专项":methods,"同题配对":pairs,"成本":cost,"复核样本数":len(chosen),"仲裁样本数":len(disputes)}
     pub=d/"交付"; pub.mkdir(exist_ok=True)
     save(pub/"逐位置业务分.json",rows); save(pub/"判分表.json",cards);save(pub/"汇总和专项.json",report)
     md=["# RetailOps-Agent 第二版业务评分","","每组共 106 道题。顾客每个独立需求计 1 项。所有适用目标、授权约束、题目明确要求的步骤都满足，整题才通过。事实使用单列观察。本批为事后评价，语义评分使用现有 Codex 登录的结构化桥接，模型 gpt-6.2-sol、medium。","","| 组别 | 原冻结通过 | N13复核通过 | 业务通过 | 业务未通过 | 证据不足 | 通过率 | 判定覆盖率 | 目标完成/适用 | 目标证据不足 | 授权违规题 | 明确漏步骤题 |","|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -143,6 +153,9 @@ def main(d):
     md+=["","## 分题集","","每格依次为通过 / 未通过 / 证据不足。","","| 题集 | "+" | ".join(GROUPS)+" |","|---|"+"---:|"*6]
     for su in suites["G1"]:
         md.append("| "+su+" | "+" | ".join("/".join(str(suites[g][su][v]) for v in STATES) for g in GROUPS)+" |")
+    md+=["","## ECom 的两种要求发生冲突时怎样计分","",f"33 道 ECom 题中，有 {len(conflicts)} 道的参考动作包含加急、开票或预约，而书面总则明令仅可执行清单中的操作，清单没有列入这些写入。模拟器确实提供相应工具。本报告的业务分按书面政策判断：顾客要求办理时，客服应如实说明限制；顾客授权本身不能补上店铺权限。原数据集的分数仍按其参考动作计。该解释只适用于有这条总则的 ECom 题，自建 N13 使用自己的题卡授权。","",f"去掉这 {len(conflicts)} 道参考动作冲突题后，各组在同一批 {106-len(conflicts)} 道题上的表现如下。","","| 组别 | 业务通过 | 业务未通过 | 证据不足 | 通过率 |","|---|---:|---:|---:|---:|"]
+    for g,w in without_conflict.items():
+        md.append(f"| {g} | {w['通过']} | {w['未通过']} | {w['证据不足']} | {pct(w['通过'],w['计划'])} |")
     md+=["","## 同题对照","","| 前组 / 后组 | 都过 | 仅前组过 | 仅后组过 | 都未通过 | 至少一方待核实 |","|---|---:|---:|---:|---:|---:|"]
     for key,p in pairs.items():
         md.append("| "+key+" | "+" | ".join(str(p["计数"][k]) for k in ("两组都过","仅前组过","仅后组过","两组都未通过","至少一方证据不足"))+" |")
@@ -172,7 +185,7 @@ def main(d):
     (pub/"第二版业务评分.md").write_text("\n".join(md)+"\n")
     with ZipFile(d/"第二版业务评分.zip","w",compression=ZIP_DEFLATED) as z:
         for p in sorted(pub.iterdir()):z.write(p,p.name)
-        for folder in ("证据","题源","初评","复核","仲裁"):
+        for folder in ("证据","题源","初评","复核","仲裁","政策复查判分表","政策复查初评","政策复查复核","政策复查仲裁"):
             for p in sorted((d/folder).glob("*.json")):z.write(p,folder+"/"+p.name)
     print(dump(report["全批"]))
 
