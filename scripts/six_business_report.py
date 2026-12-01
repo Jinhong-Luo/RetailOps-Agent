@@ -193,6 +193,22 @@ def main(d):
     for lab in ("原运行","本次业务回评"):
         o=cost[lab];md+=["",f"{lab}共 {o['请求']:,} 个请求，已回报 {o['已回报token']:,} token，未回报用量的保守预留为 {o['无用量回包预留']:,} token。"]
     md+=["","逐位置文件含每条判定、理由、证据编号与原始材料的相对路径。包内证据编号可与对应的匿名证据逐条对读。顾客、客服、原评分开销分开保存，服务等待和用时受负载影响。"]
+    g2=summary["G2"]
+    focus=["# G2 最终版逐题业务评分","",f"106 道题中，业务通过 {g2['通过']} 道，未通过 {g2['未通过']} 道，证据不足 {g2['证据不足']} 道。顾客的适用目标共 {g2['目标适用']} 项，已证实完成 {g2['目标完成']} 项，已证实漏办或办错 {g2['目标漏办或错误']} 项，剩余 {g2['目标待核实']} 项缺少足够证据。","","## 逐题查分","","| 题号 | 原规则复核分 | 业务结论 | 目标完成 / 适用 | 第一处已证实的偏差或待核实项 |","|---|---:|---|---:|---|"]
+    for row in groups["G2"]:
+        goal=[i for i in row["逐项"] if i["类别"]=="目标" and i["判定"]!="不适用"]
+        critical=[i for i in row["逐项"] if i["类别"]!="事实" and i["判定"]=="未满足"]
+        unsure=[i for i in row["逐项"] if i["类别"]!="事实" and i["判定"]=="证据不足"]
+        issue=next(iter(critical or unsure),None)
+        why=(issue["理由"] if issue else "适用业务条款均满足。").replace("|","｜").replace("\n"," ")
+        focus.append(f"| {row['题键']} | {row['复核分']} | {row['业务结论']} | {sum(i['判定']=='满足' for i in goal)}/{len(goal)} | {why} |")
+    focus+=["","## 各项判定依据",""]
+    for row in groups["G2"]:
+        focus += [f"### {row['题键']}（{row['业务结论']}）",""]
+        for i in row["逐项"]:
+            focus.append(f"- {i['类别']} {i['编号']} · {i['判定']}。{i['说明']} 判定依据为{i['理由']} 对应证据 {', '.join(i['引用'])}。")
+        focus.append("")
+    (pub/"G2最终版逐题评分.md").write_text("\n".join(focus)+"\n")
     (pub/"第二版业务评分.md").write_text("\n".join(md)+"\n")
     with ZipFile(d/"第二版业务评分.zip","w",compression=ZIP_DEFLATED) as z:
         for p in sorted(pub.iterdir()):z.write(p,p.name)
