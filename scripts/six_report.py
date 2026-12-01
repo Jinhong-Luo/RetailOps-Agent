@@ -50,6 +50,9 @@ def position(root,row):
                 del usage[k]
         usage.update(meter(folder))
     events=read_json(answer/"事件.json") if (answer/"事件.json").exists() else []
+    # 原生组从模型回包提取工具调用，其事件按步编号记录。
+    if row["组号"]=="G1":
+        events=[]
     if isinstance(events,dict):
         events=[e for seq in events.values() for e in seq]
     reads=[]
