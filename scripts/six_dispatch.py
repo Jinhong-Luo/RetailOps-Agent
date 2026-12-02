@@ -177,7 +177,7 @@ def run(batch):
                 order.append(q)
                 event("发放",job)
         path=out/"调度状态.tmp"
-        write_json(path,dict(时间=time.time(),正式完成=len(done),目标=636,待接入=len(held),在途=list(active),实际峰值=peak,
+        write_json(path,dict(时间=time.time(),正式完成=len(done),目标=len(plan["正式对话位置"]),待接入=len(held),在途=list(active),实际峰值=peak,
                              当前并行上限=launch_cap,本轮队列已收尾=not active and not any(pending.values()) and not stop,停止原因=stop,预算=budget))
         path.replace(out/"调度状态.json")
         if not active and (stop or not any(pending.values())):

@@ -8,6 +8,7 @@ class Group:
     context: str
     needs: bool
     service_reads: bool
+    recover_earlier: bool = True
 
     @property
     def evidence(self):
@@ -20,6 +21,7 @@ GROUPS = {
     "G3": Group("A", False, False),
     "G4": Group("A", True, False),
     "G5": Group("C", False, False),
+    "G5b": Group("C", False, False, recover_earlier=False),
     "G6": Group("A", False, True),
 }
 
