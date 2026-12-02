@@ -10,12 +10,15 @@ from pathlib import Path
 
 import httpx
 from tau2.agent.llm_agent import LLMAgent
+from tau2.orchestrator.orchestrator import Orchestrator
+from tau2.data_model.simulation import TerminationReason
 from tau2.data_model.message import AssistantMessage, ToolCall, ToolMessage
 from tau2.domains.retail import environment
 from tau2.environment.toolkit import ToolType, is_tool
 from tau2.registry import registry
 from retailops.core.agent import Agent
 from retailops.adapters.tau_bench.domain import Domain
+from retailops.core.errors import Issue
 from retailops.core.plan_display import customer_plan
 from retailops.adapters.sqlite import Store
 from retailops.core.common import dump
@@ -57,13 +60,17 @@ class OfficialService(LLMAgent):
         self.store = Store(Path(self.tmp.name) / "service.db", domain())
         self.loop = asyncio.new_event_loop()
         self.http = httpx.AsyncClient(base_url=os.environ["OPENAI_API_BASE"].rstrip("/")+"/",
-            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=120,trust_env=False)
-        self.agent = Agent(self.store, self)
+            headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]},timeout=600 if os.getenv("RETAILOPS_SIX_TIMING") else 120,trust_env=False)
+        self.agent = Agent(self.store, self, timeout=None if os.getenv("RETAILOPS_SIX_TIMING") else 120)
         self.task = self.pause = self.out = self.sid = self.version = None
         self.writes = []
 
     async def post(self, path, json):
         response = await self.http.post(path,json=json)
+        if os.getenv("RETAILOPS_SIX_TIMING") and response.is_error:
+            # HTTP 状态与 JSON 解码错误须分开，便于按账本复核。
+            status=response.status_code
+            raise Issue("model_http_error",f"模型网关返回 HTTP {status}","核对同位置的桥接记录",status)
         response.raise_for_status()
         body = response.json()
         self.metadata = {"usage": body.get("usage"), "raw_data": {"bridge_metadata":body["bridge_metadata"]}}
@@ -91,6 +98,9 @@ class OfficialService(LLMAgent):
             self.loop.run_until_complete(asyncio.gather(self.task,return_exceptions=True))
         self.loop.run_until_complete(self.http.aclose())
         self.loop.close()
+        trace = os.getenv("RETAILOPS_ALIGNED_TRACE")
+        if trace and self.sid:
+            Path(trace).write_text(dump(self.store.events(self.sid, 0)), encoding="utf8")
         self.tmp.cleanup()
 
     def emit_write(self):
@@ -128,11 +138,23 @@ class OfficialService(LLMAgent):
         self.task = self.loop.create_task(self.agent.run(self.sid,text,current["revision"],self.context_mode,uuid.uuid4().hex))
         return self.advance(), state
 
+    def is_stop(self, message):
+        """预算耗尽时结束当前实验对话，保留上游已记录的工具与消息。"""
+        return getattr(self, "budget_exhausted", False) or super().is_stop(message)
+
     def advance(self):
         self.loop.run_until_complete(asyncio.wait([self.task,self.out],return_when=asyncio.FIRST_COMPLETED))
         if self.out.done():
             return self.out.result()
-        result = self.task.result()
+        try:
+            result = self.task.result()
+        except Issue as error:
+            if error.data["code"] != "step_limit":
+                raise
+            self.task = None
+            self.version = None
+            self.budget_exhausted = True
+            return AssistantMessage.text("本轮已达到工具调用上限，本次处理结束。", **self.metadata)
         self.task = None
         reply = result["reply"]
         if result["state"]["phase"] == "待确认":
@@ -141,6 +163,17 @@ class OfficialService(LLMAgent):
         return AssistantMessage.text(reply,**self.metadata)
 
 
+_official_finalize = Orchestrator._finalize
+
+
+def finalize_with_budget(orchestrator):
+    """沿用上游预算耗尽终止规则，官方评分将这类未完成对话记零分。"""
+    if getattr(orchestrator.agent, "budget_exhausted", False):
+        orchestrator.termination_reason = TerminationReason.MAX_STEPS
+    return _official_finalize(orchestrator)
+
+
 def register():
+    Orchestrator._finalize = finalize_with_budget
     environment.RetailTools = TraceTools
     registry.register_agent_factory(OfficialService,"retailops_service")

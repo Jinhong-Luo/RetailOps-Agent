@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>@@TITLE@@ · RetailOps-Agent</title>
+  <style>@@STYLE@@</style>
+</head>
+<body data-mode="@@MODE@@">
+<a class="skip" href="#content">跳到正文</a>
+<header class="top">
+  <div class="wrap nav">
+    <span class="brand"><span class="mark" aria-hidden="true">R</span> RetailOps<span>-Agent</span></span>
+    <nav aria-label="报告导航"><a id="nav-overview" href="六组实验结果.html">成绩总览</a><a id="nav-review" href="逐题复核.html">逐题复核</a></nav>
+  </div>
+</header>
+<main id="content" class="wrap">
+  <div id="overview">
+    <section class="hero">
+      <div><p class="eyebrow">零售客服实验 · 2026 年 12 月 2 日复核</p>
+        <h1>六组实验结果</h1>
+        <p id="scope"></p>
+      </div>
+      <dl class="hero-metric"><dt>整题通过</dt><dd id="overall-pass"></dd><dd id="overall-rate"></dd></dl>
+    </section>
+    <div class="metrics" id="metrics"></div>
+    <section class="panel" aria-labelledby="groups-title">
+      <h2 id="groups-title">六组对照</h2>
+      <p class="hint">每组回答同样的 106 道题。整题通过还要满足授权及题目列明的过程要求。</p>
+      <div class="scroll" tabindex="0" aria-label="六组成绩表，可横向滚动"><table class="group-table"><thead><tr>
+        <th>组别</th><th>整题通过率</th><th>通过</th><th>未通过</th><th>证据不足</th><th>目标完成 / 适用</th>
+      </tr></thead><tbody id="group-rows"></tbody></table></div>
+      <details class="definitions"><summary>分母和评分版本怎么读？</summary>
+        <p>顾客要办三件事，办成两件，目标记为 2/3。顾客主动撤回、或客观条件不成立的事项可以移出分母。客服失误导致办不成的仍算未完成。证据不足的适用目标也留在分母中。</p>
+        <p>“冻结原分”沿用当时各题集的规则。N13 单题复核调整了自建题的三份答卷。之后的两列采用项目自定义业务规则，最新一版按顾客最终有效需求统一复核。各版都使用同一批答卷。</p>
+      </details>
+    </section>
+  </div>
+  <section id="review-heading"><p class="eyebrow">零售客服实验 · 逐位置证据</p><h1>逐题复核</h1><p>选择题号与组别，可以核对目标、授权及过程判定，并沿证据编号回看原记录。本页含模拟业务对话，供本地查阅。</p></section>
+  <section class="panel" id="matrix" aria-labelledby="matrix-title">
+    <div class="section-head"><div><h2 id="matrix-title">逐题对照</h2><p class="hint">点击任一组的结论，查看这份答卷在四个评分版本中的成绩。</p></div><span id="match-count" role="status"></span></div>
+    <form class="filters" id="filters" role="search">
+      <label>题号<input id="search" type="search" placeholder="例如 N13" autocomplete="off"></label>
+      <label>题集<select id="suite"><option value="">全部题集</option><option>τ-bench</option><option>ECom</option><option>自建客服</option></select></label>
+      <label>判断哪一组<select id="group"><option value="">任一组</option></select></label>
+      <label>整题结论<select id="verdict"><option value="">全部结论</option><option>通过</option><option>未通过</option><option>证据不足</option></select></label>
+      <button type="reset" class="reset">清除筛选</button>
+    </form>
+    <div id="matrix-scroll" class="scroll grid-scroll" tabindex="0" aria-label="逐题对照表，可横向或纵向滚动">
+      <table class="matrix"><thead><tr id="matrix-head"><th scope="col">题号</th></tr></thead><tbody id="matrix-rows"></tbody></table>
+      <p id="empty" hidden>没有匹配的题目。可以清除筛选或更换题号。</p>
+    </div>
+  </section>
+  <section id="detail" class="panel" aria-labelledby="detail-title">
+    <div class="section-head"><div><p class="eyebrow" id="detail-suite"></p><h2 id="detail-title" tabindex="-1"></h2></div><a id="other-page" class="action" href="逐题复核.html">查看这份答卷的证据</a></div>
+    <div id="stages" class="stages"></div>
+    <div id="target-tally" class="tally"></div>
+    <div id="audit"></div>
+  </section>
+  <noscript>开启浏览器 JavaScript 后可筛选成绩、对照题目并查看证据。</noscript>
+</main>
+<footer class="wrap">RetailOps-Agent · 六组全量实验 · 2026-12-01 批次</footer>
+<script id="score-data" type="application/json">@@SUMMARY@@</script>
+<script id="audit-data" type="application/json">@@AUDIT@@</script>
+<script>@@SCRIPT@@</script>
+</body></html>
