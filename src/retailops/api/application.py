@@ -104,6 +104,27 @@ def create_app(path=None, transport=None, capacity=3, waiting=6, timeout=120, do
                 await asyncio.sleep(0.3)
         return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
 
+    # 显式启用同源展示，只开放页面和浏览器需要的三个分片。
+    if ui_dir := os.getenv("RETAILOPS_UI_DIR"):
+        from pathlib import Path
+        from fastapi import HTTPException
+        from fastapi.responses import FileResponse
+
+        directory = Path(ui_dir).resolve()
+        home = "RetailOps-Agent-面试展示台.html"
+        assets = {home, "六组实验结果.html", "逐题复核.html",
+                  *(f"audit_chunks/{name}.js" for name in ("tau", "ecom", "custom"))}
+
+        @app.get("/ui/{asset:path}", include_in_schema=False)
+        def showcase(asset: str):
+            name = asset or home
+            if name not in assets:
+                raise HTTPException(404)
+            path = (directory / name).resolve()
+            if not path.is_relative_to(directory) or not path.is_file():
+                raise HTTPException(404)
+            return FileResponse(path)
+
     return app
 
 

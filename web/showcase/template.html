@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RetailOps-Agent · 面试展示台</title>
+    <style>
+      @@STYLE@@
+      @@LAYOUT@@
+    </style>
+  </head>
+  <body>
+    <header class="ro-topbar">
+      <div class="ro-wrap ro-topbar-inner">
+        <a class="ro-brand" href="#arch"
+          ><span class="ro-brand-mark">R</span>RetailOps-Agent
+          <span class="ro-brand-sub">面试展示台</span></a
+        >
+        <nav class="ro-tabs" aria-label="展示台视图">
+          <a class="ro-tab" href="#arch">架构与流程</a
+          ><a class="ro-tab" href="#workbench">交互工作台</a
+          ><a class="ro-tab" href="#metrics">实验与指标</a
+          ><a class="ro-tab" href="#audit">逐题复核</a>
+        </nav>
+        <span class="ro-edition-badge" id="edition">@@EDITION@@</span>
+      </div>
+    </header>
+    <main id="main" class="ro-wrap"></main>
+    <footer class="ro-wrap ro-footer">
+      <strong>RetailOps-Agent</strong
+      ><a href="六组实验结果.html">六组实验结果</a
+      ><a href="逐题复核.html">原版逐题复核</a>
+    </footer>
+    <script id="bundle" type="application/json">
+      @@DATA@@
+    </script>
+    <script>
+      @@SCRIPT@@
+    </script>
+  </body>
+</html>
