@@ -135,19 +135,29 @@ class Review:
         self.run(stage,slot,SCORE+("\n重点核查分歧，结合原始证据逐项裁定。" if stage=="仲裁" else ""),material,lambda val:validate(val,criteria,packet))
 
 def batch(review,items,method,workers):
-    errors=[]
-    with ThreadPoolExecutor(workers) as pool:
-        futures={pool.submit(method,k):k for k in items}
-        for f in as_completed(futures):
+    by_question = {}
+    for key in items:
+        parts = key.rsplit("-", 2)
+        question = parts[0] if len(parts) == 3 and parts[1].startswith("G") and parts[2].startswith("R") else key
+        by_question.setdefault(question, []).append(key)
+
+    def review_question(keys):
+        failed = []
+        for index, key in enumerate(keys):
+            if review.stop.is_set():
+                return failed + keys[index:]
             try:
-                f.result()
-            except Exception as e:
-                errors.append(futures[f])
-                print("待恢复",futures[f],str(e)[:230],flush=True)
-                if review.stop.is_set():
-                    for pending in futures:
-                        pending.cancel()
-                    break
+                method(key)
+            except Exception as exc:
+                failed.append(key)
+                print("待恢复", key, str(exc)[:230], flush=True)
+        return failed
+
+    errors = []
+    with ThreadPoolExecutor(workers) as pool:
+        futures = [pool.submit(review_question, keys) for keys in by_question.values()]
+        for future in as_completed(futures):
+            errors.extend(future.result())
     return errors
 
 def main():
