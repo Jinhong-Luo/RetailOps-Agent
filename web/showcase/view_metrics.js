@@ -178,6 +178,21 @@ function matrixPill(val) {
   return esc(val);
 }
 
+function memoryExperiment() {
+  const v = M.increment;
+  const scores = table(["配置","全量（106）","非冲突（87）","τ-bench（50）","ECom（33）","自建（23）"],
+    v.业务.map(row => row.map(esc)));
+  const turns = table(["按 G3 顾客轮数配对","G3","G5b 关闭回补","G5 开启回补"],v.回补分层.map(row=>row.map(esc)));
+  const inputs = table(["配置","实际送达题数","主动触发题数","打开正文题数","客服输入 token","经验材料 token"],
+    v.经验.map(row=>row.map(esc)));
+  const pairs = table(["前组减后组","由未通过变为通过","由通过变为未通过"],
+    v.配对.map(row=>row.map(esc)));
+  return panel("上下文回补与跨会话经验","同一批 106 题，每种配置每题一次。G2、G3、G5 复用冻结记录。其他组按相同业务规则重新评定。",
+    scores + "<h3>编号回补</h3>" + turns + "<h3>跨会话经验</h3>" + inputs +
+    "<p>实际送达指被动目录或主动短卡进入了客服请求。经验材料按 o200k_base 分词，客服输入取自真实回包。</p>" + pairs +
+    "<h3>N23 离线检查</h3><p>契约过期停用、经验冲突撤回、本单授权优先、含敏感字段的整批更新回滚，四项均通过。原程序表另列 17/23，六项合成对照单列。</p>", "increment");
+}
+
 views.metrics = () => {
   const passedProg = M.program.filter((r) => r.状态 === "通过").length;
   const failedProg = M.program.filter((r) => r.状态 === "未通过").length;
@@ -222,7 +237,7 @@ views.metrics = () => {
             M.verification.覆盖.同轮产品问题.map((r) => [mono(r.工具), esc(r.匹配规则)])
           )
       )}`
-  )}${panel("整题终评与题集拆分", "12 月 2 日业务终评，整题按目标、授权及过程共同判定。", '<div id="score-board"></div>', "scores")}${panel("服务组织查询的成本", "12 月 1 日冻结成本，比较 G3 与 G6 的客服模型请求和输入 Token。", costsPanel(), "costs")}${panel("工程可靠性程序验收", "独立 23 个程序位置，未运行如实保留在表内。", `<div class="program-summary">${pill(passedProg + " 项通过", "pass")}${pill(failedProg + " 项失败", failedProg ? "fail" : "na")}${pill(unrunProg + " 项隔离对照未运行", "na")}</div>` + table(["位置 / 模块", "条件", "配置", "状态", "逐项核验"], program), "program")}${panel("简历指标溯源", "独立批次、样本与评分方式见各卡片。", historyCards(), "history")}`;
+  )}${panel("整题终评与题集拆分", "12 月 2 日业务终评，整题按目标、授权及过程共同判定。", '<div id="score-board"></div>', "scores")}${memoryExperiment()}${panel("服务组织查询的成本", "12 月 1 日冻结成本，比较 G3 与 G6 的客服模型请求和输入 Token。", costsPanel(), "costs")}${panel("工程可靠性程序验收", "独立 23 个程序位置，未运行如实保留在表内。", `<div class="program-summary">${pill(passedProg + " 项通过", "pass")}${pill(failedProg + " 项失败", failedProg ? "fail" : "na")}${pill(unrunProg + " 项隔离对照未运行", "na")}</div>` + table(["位置 / 模块", "条件", "配置", "状态", "逐项核验"], program), "program")}${panel("简历指标溯源", "独立批次、样本与评分方式见各卡片。", historyCards(), "history")}`;
   function draw() {
     document.querySelector("#score-board").innerHTML = scoreBoard();
     bindSegment("分母", (i) => {

@@ -57,3 +57,7 @@ python3 scripts/bootstrap.py --environment measured-snapshot
 `data/` 保存冻结题目与分组，`configs/` 保存模型、预算与上下文条件，`requirements/measured.txt` 是实测环境的依赖快照。常规客服默认使用 `RETAILOPS_REFERENCE=无记忆`，会话内的需求、方案版本和回执仍随办理过程保存。
 
 `reports/` 是本地实验报告目录，`runs/` 保存每次运行的轨迹、日志和数据库，两者都由 Git 忽略。D 盘开发副本的报告入口是 `reports/阅读索引.md`。三层记忆和离线回放可以按各自的冻结版本阅读。[三层 Wiki 实现](https://github.com/Jinhong-Luo/RetailOps-Agent/blob/878707897c25effa225cbdbd50e3566b968eb1cd/retailops/task_wiki.py) · [客服逐请求回放](https://github.com/Jinhong-Luo/RetailOps-Agent/tree/7fc74885f14cd97edccf1aac6fa195a274717bf7/web/replay)
+
+## 编号回补与跨会话经验
+
+106 道同题客服实验中，关闭编号回补的 G5b 通过 63 题，开启回补的冻结 G5 通过 68 题。独立的跨会话经验对照中，G2 无经验通过 70 题，G7p 被动目录通过 64 题，G7 主动短卡通过 65 题。两组使用相同的按题过滤经验库。新增 N23 四项离线检查均通过，原程序表仍按 17/23 列示。逐题口径和成本见展示台的增量实验表。
