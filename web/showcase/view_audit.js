@@ -7,16 +7,19 @@ const quickNames = [
   "ECom 冲突题",
   "含人工裁定"
 ];
+
 function auditEvidence([id, kind, v]) {
   let body;
   if (kind === "顾客原话" || kind === "客服可见答复")
     body = bubble(kind, v, kind === "顾客原话" ? "customer" : "model");
   else if (kind === "顾客交互或环境事件")
     body =
-      bubble(v.角色, v.原话, v.角色 === "系统事件" ? "service" : "customer") +
+      (v.角色 === "系统事件"
+        ? `<div class="sys-banner">系统事件 · ${esc(v.原话)}</div>`
+        : bubble(v.角色, v.原话, "customer")) +
       bubble("客服", v.答复, "model") +
       draft(v.展示方案) +
-      (v.回执 ? details("版本回执", structured(v.回执)) : "") +
+      (v.回执 ? details("版本回执", kvList(v.回执)) : "") +
       diffTable(v.本轮账本变更);
   else if (kind.includes("账本") || kind.includes("终态的具体差异"))
     body = Array.isArray(v)
@@ -27,7 +30,7 @@ function auditEvidence([id, kind, v]) {
               k,
               Array.isArray(x) && x.every((r) => Array.isArray(r) && r.length === 3)
                 ? diffTable(x)
-                : structured(x)
+                : kvList(x)
             )
           )
           .join("");
@@ -40,20 +43,23 @@ function auditEvidence([id, kind, v]) {
           : "model";
     body =
       pill(role === "customer" ? "顾客" : role === "service" ? "服务端" : "模型", role) +
-      details(v?.工具 || v?.tool || v?.stage || kind, structured(v));
-  } else body = structured(v);
+      details(v?.工具 || v?.tool || v?.stage || kind, kvList(v));
+  } else body = kvList(v);
   return `<article class="box"><h4>${mono(id)} · ${esc(kind)}</h4>${body}${raw(v)}</article>`;
 }
+
 views.audit = () => {
+  const validSuites = ["τ-bench", "ECom", "自建客服"];
   let id = qs.has(params.get("case")) ? params.get("case") : "N13",
     group = groups.includes(params.get("group")) ? params.get("group") : "G2";
   let other = "",
     index = 0,
     filter = "",
-    suite = "",
+    suite = validSuites.includes(params.get("suite")) ? params.get("suite") : "",
     outcome = "",
     stage = params.has("stage") ? Number(params.get("stage")) : -1,
     stamp = 0;
+  const evMode = {};
   const byDecision = (q) => groups.some((g) => Object.hasOwn(D.decisions, `${q.id}-${g}-R1`));
   const pass = (q, g) => score(q, g).pass;
   const rules = [
@@ -66,8 +72,9 @@ views.audit = () => {
     byDecision
   ];
   const options = groups.map((g) => [g, g + " · " + D.groups[g]]);
-  main.innerHTML = `<div class="route-head"><div><p class="ro-eyebrow">六组同题配对 · 636 个评分位置</p><h1>逐题复核</h1></div></div>${panel("逐题证据矩阵", "先选题目与主组，再用对比组核对目标判定和位置成本。", `<div id="quick" class="ro-quick-filters"></div><div class="controls"><label>题号 <input id="query" type="search" placeholder="N13 / tau-32"></label>${formSelect("suite", "题集", [["", "全部"], ...Object.keys({ "τ-bench": 1, ECom: 1, 自建客服: 1 }).map((k) => [k, k])], "")}${formSelect("group", "主组", options, group)}${formSelect("outcome", "终评", [["", "全部"], ...D.verdicts.map((k) => [k, k])], "")}${formSelect("stage", "评分变化", [["-1", "全部"], ...stages.map((s, i) => [String(i), i ? s + "改判" : "冻结原分"])], String(stage))}</div><div id="matrix"></div>`)}<div id="audit-detail"></div>`;
+  main.innerHTML = `<div class="route-head"><div><p class="ro-eyebrow">六组同题配对 · 636 个评分位置</p><h1>逐题复核</h1></div></div>${panel("逐题证据矩阵", "先选题目与主组，再用对比组核对目标判定和位置成本。", `<div id="quick" class="ro-quick-filters"></div><div class="controls"><label>题号 <input id="query" type="search" placeholder="N13 / tau-32"></label>${formSelect("suite", "题集", [["", "全部"], ...validSuites.map((k) => [k, k])], suite)}${formSelect("group", "主组", options, group)}${formSelect("outcome", "终评", [["", "全部"], ...D.verdicts.map((k) => [k, k])], "")}${formSelect("stage", "评分变化", [["-1", "全部"], ...stages.map((s, i) => [String(i), i ? s + "改判" : "冻结原分"])], String(stage))}</div><div id="matrix"></div>`)}<div id="audit-detail"></div>`;
   const target = main.querySelector("#audit-detail");
+
   function refresh() {
     const rows = questions.filter(
       (q) =>
@@ -84,13 +91,15 @@ views.audit = () => {
     });
     if (!rows.some((q) => q.id === id)) id = rows[0]?.id;
     main.querySelector("#matrix").innerHTML =
-      `<p class="note">${mono(rows.length + " / " + questions.length)} 题 · 点击分数查看对应位置</p><div class="audit-list">${table(
+      `<p class="note">${mono(rows.length + " / " + questions.length)} 题 · 点击任意格查看对应位置</p><div class="audit-list">${table(
         ["题号", ...groups],
         rows.map((q) => [
           mono(q.id),
           ...groups.map((g) => {
             const s = score(q, g);
-            return `<button class="ro-btn" aria-pressed="${q.id === id && g === group}" data-id="${q.id}" data-group="${g}">${verdict(s.versions[4])} ${mono(s.counts[0] + "/" + s.counts[1])}</button>`;
+            const v = s.versions[4];
+            const cls = { 通过: "pass", 未通过: "fail", 证据不足: "warn" }[v] || "na";
+            return `<button type="button" class="matrix-btn is-${cls}" aria-pressed="${q.id === id && g === group}" data-id="${q.id}" data-group="${g}">${esc(v)} ${mono(s.counts[0] + "/" + s.counts[1])}</button>`;
           })
         ])
       )}</div>`;
@@ -107,11 +116,13 @@ views.audit = () => {
     );
     show();
   }
+
   function refs(g, arr) {
     return (arr || [])
-      .map((r) => `<button class="ro-btn mono" data-ref="${esc(r)}" data-for="${g}">${esc(r)}</button>`)
+      .map((r) => `<button type="button" class="ro-btn ro-btn-sm mono" data-ref="${esc(r)}" data-for="${g}">${esc(r)}</button>`)
       .join(" ");
   }
+
   function column(q, g, record) {
     const sc = score(q, g),
       compare = other ? score(q, g === group ? other : group) : null,
@@ -124,7 +135,7 @@ views.audit = () => {
           ["评分阶段", "结论"],
           stages.map((s, i) => [esc(s), verdict(sc.versions[i])])
         ) +
-        details("位置成本明细", structured(sc.cost))
+        details("位置成本明细", kvList(sc.cost))
     );
     for (const key of ["goals", "process"]) {
       const items = sc.checks[key],
@@ -159,17 +170,19 @@ views.audit = () => {
         `<p>${verdict(decision.原整题)} → ${verdict(decision.整题)}</p><p>${esc(decision.依据)}</p>${D.local ? refs(g, decision.引用) : mono(decision.引用.join("、"))}`
       );
     if (record) {
+      const curEvMode = evMode[g] ?? 0;
       html +=
-        details("原始核验", structured(record.checks)) +
+        details("原始核验", kvList(record.checks)) +
         box(
-          "按编号回看冻结证据",
-          `<label>证据 <select data-evidence="${g}">${record.evidence.map(([ref, k]) => `<option value="${esc(ref)}">${esc(ref + " · " + k)}</option>`).join("")}</select></label><div id="evidence-${g}"></div>`
+          "冻结证据检视",
+          `<div class="controls">${segment("证据模式-" + g, ["关键对话与账本速览", "按编号单条查看"], curEvMode)}</div><div id="ev-single-bar-${g}" ${curEvMode === 1 ? "" : "hidden"}><label>证据编号 <select data-evidence="${g}">${record.evidence.map(([ref, k]) => `<option value="${esc(ref)}">${esc(ref + " · " + k)}</option>`).join("")}</select></label></div><div id="evidence-${g}" class="stack"></div>`
         );
     }
     if (record || (D.cases[q.id] && ["G1", "G2"].includes(g)))
       html += `<a class="ro-btn ro-btn-primary" href="#workbench?case=${q.id}&group=${g}&source=audit">在交互工作台中回放</a>`;
     return `<section class="stack">${html}</section>`;
   }
+
   async function show() {
     const revision = ++stamp;
     if (!id) {
@@ -178,15 +191,35 @@ views.audit = () => {
     }
     const q = qs.get(id),
       gs = other ? [group, other] : [group];
+    const quickCompare = `<button type="button" class="ro-btn ro-btn-sm" id="cmp-g12">对比 G1 vs G2</button>${group !== "G3" ? `<button type="button" class="ro-btn ro-btn-sm" id="cmp-g3">对比 G3 基线</button>` : ""}${other ? `<button type="button" class="ro-btn ro-btn-sm" id="cmp-off">关闭对比</button>` : ""}`;
     target.innerHTML = panel(
       q.id + " · " + q.suite,
       "五阶段按同一冻结位置追溯。",
-      `<div class="controls">${formSelect("other", "对比组", [["", "关闭"], ...options.filter(([g]) => g !== group)], other)}</div><div id="records">读取证据中…</div>`
+      `<div class="controls">${formSelect("other", "对比组", [["", "关闭"], ...options.filter(([g]) => g !== group)], other)}${quickCompare}</div><div id="records">读取证据中…</div>`
     );
     main.querySelector("#other").onchange = (e) => {
       other = e.target.value;
       show();
     };
+    main.querySelector("#cmp-g12").onclick = () => {
+      group = "G2";
+      other = "G1";
+      main.querySelector("#group").value = group;
+      refresh();
+    };
+    const cmpG3 = main.querySelector("#cmp-g3");
+    if (cmpG3)
+      cmpG3.onclick = () => {
+        other = "G3";
+        show();
+      };
+    const cmpOff = main.querySelector("#cmp-off");
+    if (cmpOff)
+      cmpOff.onclick = () => {
+        other = "";
+        show();
+      };
+
     let data = {};
     const records = target.querySelector("#records");
     if (D.local) {
@@ -207,24 +240,64 @@ views.audit = () => {
     if (revision !== stamp || !target.isConnected) return;
     records.className = other ? "split" : "stack";
     records.innerHTML = gs.map((g) => column(q, g, data[q.id + "-" + g + "-R1"])).join("");
-    function draw(g, ref) {
-      const item = data[q.id + "-" + g + "-R1"]?.evidence.find((e) => e[0] === ref);
-      if (item) records.querySelector("#evidence-" + g).innerHTML = auditEvidence(item);
+
+    const keyKinds = new Set([
+      "顾客原话",
+      "客服可见答复",
+      "顾客交互或环境事件",
+      "实际发生的账本变更",
+      "与参考终态的具体差异",
+      "确定性终态比对"
+    ]);
+    function drawEvidence(g, ref) {
+      const rec = data[q.id + "-" + g + "-R1"];
+      if (!rec) return;
+      const boxEl = records.querySelector("#evidence-" + g);
+      const singleBar = records.querySelector("#ev-single-bar-" + g);
+      const modeVal = evMode[g] ?? 0;
+      singleBar.hidden = modeVal !== 1;
+      if (modeVal === 0) {
+        const picked = rec.evidence.filter((e) => keyKinds.has(e[1]));
+        const list = picked.length ? picked : rec.evidence;
+        boxEl.innerHTML = list.map((item) => auditEvidence(item)).join("");
+      } else {
+        const sel = records.querySelector(`[data-evidence="${g}"]`);
+        const targetRef = ref || sel.value;
+        sel.value = targetRef;
+        const item = rec.evidence.find((e) => e[0] === targetRef) || rec.evidence[0];
+        if (item) boxEl.innerHTML = auditEvidence(item);
+      }
     }
-    records.querySelectorAll("[data-evidence]").forEach((s) => {
-      s.onchange = () => draw(s.dataset.evidence, s.value);
-      draw(s.dataset.evidence, s.value);
+
+    gs.forEach((g) => {
+      if (!data[q.id + "-" + g + "-R1"]) return;
+      drawEvidence(g);
+      bindSegment("证据模式-" + g, (idx) => {
+        evMode[g] = idx;
+        records
+          .querySelectorAll(`[data-choice="证据模式-${g}"]`)
+          .forEach((btn, i) => btn.setAttribute("aria-pressed", String(i === idx)));
+        drawEvidence(g);
+      });
+      const sel = records.querySelector(`[data-evidence="${g}"]`);
+      if (sel) sel.onchange = () => drawEvidence(g, sel.value);
     });
+
     records.querySelectorAll("[data-ref]").forEach(
       (b) =>
         (b.onclick = () => {
-          const s = records.querySelector(`[data-evidence="${b.dataset.for}"]`);
-          s.value = b.dataset.ref;
-          draw(b.dataset.for, s.value);
-          s.scrollIntoView({ block: "center" });
+          const g = b.dataset.for;
+          evMode[g] = 1;
+          records
+            .querySelectorAll(`[data-choice="证据模式-${g}"]`)
+            .forEach((btn, i) => btn.setAttribute("aria-pressed", String(i === 1)));
+          drawEvidence(g, b.dataset.ref);
+          const sel = records.querySelector(`[data-evidence="${g}"]`);
+          sel?.scrollIntoView({ behavior: "smooth", block: "center" });
         })
     );
   }
+
   main.querySelector("#query").oninput = (e) => {
     filter = e.target.value;
     refresh();

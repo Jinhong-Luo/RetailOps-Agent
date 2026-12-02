@@ -65,9 +65,15 @@ def replay(record, cost):
             }
             turns.append(dict(turn, eid=eid))
         elif kind == "顾客原话":
-            turns.append(
-                {"轮次": sum("原话" in t for t in turns) + 1, "原话": value, "eid": eid}
-            )
+            turn = {
+                "轮次": sum("原话" in t for t in turns) + 1,
+                "原话": value,
+                "eid": eid,
+            }
+            confirm_match = re.search(r"(?:已点击)?确认第\s*(\d+)\s*版", value)
+            if confirm_match:
+                turn["确认版本"] = int(confirm_match[1])
+            turns.append(turn)
         elif kind == "客服可见答复":
             if not turns or "答复" in turns[-1]:
                 turns.append({"轮次": 0, "eid": eid})
@@ -183,7 +189,8 @@ def packed_replay(record, cost):
 class Aliases:
     """同一道题的两个组共用别名。结构化工具输出只保留专门投影的字段。"""
 
-    def __init__(self):
+    def __init__(self, synthetic=False):
+        self.synthetic = synthetic
         self.values = {}
         self.counts = Counter()
 
@@ -212,8 +219,13 @@ class Aliases:
                         (r"订单ID|order_id", "订单"),
                         (r"payment_method_id", "支付渠道"),
                     ]:
-                        if re.search(pattern, k, re.I) and not v.startswith(
-                            ("合成店", "合成顾客")
+                        if re.search(pattern, k, re.I) and not (
+                            self.synthetic
+                            and (
+                                v.startswith(("合成店", "合成顾客"))
+                                or (label == "订单" and re.fullmatch(r"\d{5}", v))
+                                or (label == "电话" and re.fullmatch(r"0000\d+", v))
+                            )
                         ):
                             self.add(v, label)
                             break
@@ -226,7 +238,7 @@ class Aliases:
         for value in sorted(self.values, key=len, reverse=True):
             s = s.replace(value, self.values[value])
         # 自由对话可能提到尚未提交给工具的新地址、运单和尾号。
-        for pattern, label in [
+        patterns = [
             (r"[\u4e00-\u9fff]{2,12}府\d+栋[A-Z]座\d+单元\d+", "地址"),
             (
                 r"(?:中国)?[\u4e00-\u9fff]{2,4}省[\u4e00-\u9fff]{2,5}市[\u4e00-\u9fff]{2,5}区",
@@ -236,8 +248,13 @@ class Aliases:
             (r"(?i)cnjd[^\s，。、“”\"/]+|[\w.+-]+@[\w.-]+", "账户"),
             (r"(?i)(?:#?W|JD|gift_card_|credit_card_)\d{4,}", "编号"),
             (r"尾号\s*\d{4}", "支付尾号"),
-            (r"\d{6,}", "编号"),
-        ]:
+            (r"(?<!\d)1[3-9]\d{9}(?!\d)", "电话"),
+        ]
+        if self.synthetic:
+            patterns.append((r"(?<![0-9])(?!0000)\d{8,}", "编号"))
+        else:
+            patterns.append((r"\d{6,}", "编号"))
+        for pattern, label in patterns:
             s = re.sub(pattern, lambda m: self.add(m[0], label), s)
         return s
 
@@ -252,19 +269,25 @@ class Aliases:
 
 
 def public_case(task, tracks):
-    aliases = Aliases()
+    synthetic = task.startswith("N")
+    aliases = Aliases(synthetic=synthetic)
     for track in tracks.values():
         aliases.scan(track)
     for track in tracks.values():
-        synthetic = task.startswith("N")
         for event in track["events"]:
             response = event.pop("回执", None)
-            if synthetic and event.get("tool") in (
-                "register_needs",
-                "resolve_booking_wait",
-                "reply_with_booking_wait",
+            if synthetic and (
+                event.get("tool")
+                in (
+                    "register_needs",
+                    "resolve_booking_wait",
+                    "reply_with_booking_wait",
+                    "record_booking_wait",
+                )
+                or event.get("stage") == "预约等待"
             ):
-                event["回执"] = response
+                if response is not None:
+                    event["回执"] = response
             elif response is not None:
                 event["回执"] = "已记录；公开版省略工具原始回包"
             if not synthetic:

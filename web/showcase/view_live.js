@@ -6,12 +6,12 @@ function liveStudio(host) {
   host.innerHTML = panel(
     "连接本地 FastAPI",
     "在服务端设置 RETAILOPS_UI_DIR 为本地展示台所在目录，重启后从 /ui/ 同源打开。使用基准中的测试邮箱。",
-    `<details open><summary>连接配置</summary><div class="controls"><label>服务地址 <input id="api-base" value="${esc(defaultBase)}"></label><label>测试邮箱 <input id="email" type="email" autocomplete="off"></label><button class="ro-btn" id="health">测试连通 /health</button><button class="ro-btn ro-btn-primary" id="login">登录 /sessions</button></div></details><p id="live-status" role="status"></p><div class="split"><div class="stack"><div id="live-history"></div><div id="live-plan"></div><label>顾客消息 <textarea rows="3" id="message"></textarea></label><div class="controls">${formSelect(
+    `<details open><summary>连接配置</summary><div class="controls"><label>服务地址 <input id="api-base" value="${esc(defaultBase)}"></label><label>测试邮箱 <input id="email" type="email" autocomplete="off"></label><button type="button" class="ro-btn" id="health">测试连通 /health</button><button type="button" class="ro-btn ro-btn-primary" id="login">登录 /sessions</button></div></details><p id="live-status" role="status"></p><div class="split"><div class="stack"><div id="live-history" class="chat-feed"></div><div id="live-plan"></div><label>顾客消息 <textarea rows="3" id="message" style="width:100%"></textarea></label><div class="controls">${formSelect(
       "context-mode",
       "上下文",
       ["A", "B", "C"].map((k) => [k, k]),
       "C"
-    )}<button class="ro-btn ro-btn-primary" id="send">发送消息</button><button class="ro-btn" id="cancel" hidden>取消生成</button></div></div><div class="box"><h3>服务端状态与进度</h3><p id="live-state" class="mono"></p><div id="live-events"></div></div></div>`
+    )}<button type="button" class="ro-btn ro-btn-primary" id="send">发送消息</button><button type="button" class="ro-btn ro-btn-danger" id="cancel" hidden>取消生成</button></div></div><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><h3 style="margin:0;">服务端状态与进度</h3><button type="button" class="ro-btn ro-btn-sm" id="refresh-state" disabled>刷新状态</button></div><p id="live-state" class="mono" style="margin-top:8px;"></p><div id="live-needs"></div><div id="live-waits"></div><h4 style="margin-top:12px;">SSE 实时事件流</h4><div id="live-events" class="stack"></div></div></div>`
   );
   const el = (id) => host.querySelector("#" + id);
   let base,
@@ -26,6 +26,7 @@ function liveStudio(host) {
   const events = [],
     chat = [],
     controller = new AbortController();
+
   function source() {
     const u = new URL(el("api-base").value);
     if (
@@ -58,29 +59,47 @@ function liveStudio(host) {
   }
   function draw() {
     el("live-history").innerHTML = chat.map((r) => bubble(...r)).join("");
+    el("live-history").scrollTop = el("live-history").scrollHeight;
     el("live-state").textContent = state
       ? `${state.phase} · revision=${state.revision} · version=${state.version}`
       : "尚未登录";
+    el("live-needs").innerHTML = state?.needs?.length
+      ? `<h4>需求登记 needs</h4>${table(
+          ["工具", "状态", "原话"],
+          state.needs.map((n) => [mono(n.tool), pill(n.status, statusRole(n.status)), esc(n.evidence)])
+        )}`
+      : "";
+    const waits = state?.booking_waits?.length ? state.booking_waits : state?.booking_wait ? [state.booking_wait] : [];
+    el("live-waits").innerHTML = waits.length ? `<h4>预约等待 booking_waits</h4>${kvList(waits)}` : "";
     el("live-plan").innerHTML =
       state?.phase === "待确认" || state?.phase === "已确认"
         ? draft(
             state,
-            `<button class="ro-btn ro-btn-primary" id="live-confirm" ${busy ? "disabled" : ""}>确认执行第 ${state.version} 版方案</button>`
+            `<button type="button" class="ro-btn ro-btn-primary" id="live-confirm" ${busy ? "disabled" : ""}>确认执行第 ${state.version} 版方案</button>`
           )
         : "";
     const confirm = el("live-confirm");
     if (confirm) confirm.onclick = () => perform(execute);
     el("send").disabled = !state || busy;
+    el("refresh-state").disabled = !token || busy;
     el("cancel").hidden = !request;
     el("login").disabled = !!token || busy;
     el("api-base").disabled = !!token || busy;
     if (token && state) document.querySelector("#edition").textContent = "Live 已连接";
   }
+  function eventRole(stage) {
+    if (["接收消息", "用户确认"].includes(stage)) return ["顾客", "customer"];
+    if (["模型往返", "输出解析"].includes(stage)) return ["模型", "model"];
+    return ["服务端", "service"];
+  }
   function drawEvents() {
     el("live-events").innerHTML = events
       .slice(-60)
       .reverse()
-      .map((e) => details(`${e.id} · ${e.stage}`, structured(e)))
+      .map((e) => {
+        const [label, role] = eventRole(e.stage);
+        return `<details><summary>${pill(label, role)} ${mono("#" + e.id)} ${esc(e.stage)}</summary>${kvList(e)}</details>`;
+      })
       .join("");
   }
   async function stream() {
@@ -122,7 +141,7 @@ function liveStudio(host) {
         } finally {
           reader.releaseLock();
         }
-      } catch (e) {
+      } catch {
         if (closed) return;
         status("进度连接中断，将从游标 " + cursor + " 续读。");
       }
@@ -174,6 +193,11 @@ function liveStudio(host) {
   el("health").onclick = () =>
     perform(async () => {
       status("服务状态 · " + (await http("/health")).status);
+    });
+  el("refresh-state").onclick = () =>
+    perform(async () => {
+      state = await http("/state");
+      status("已刷新服务端最新状态。");
     });
   el("login").onclick = () =>
     perform(async () => {

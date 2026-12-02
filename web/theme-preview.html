@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>UI 主题与组件规范预览 · RetailOps-Agent</title>
+  <link rel="stylesheet" href="shared/theme.css">
+  <style>
+    .preview-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .preview-section-title h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .swatch {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+    .swatch-chip {
+      height: 54px;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .swatch-info {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+    .swatch-info strong { display: block; font-size: 13px; }
+    .swatch-info span { color: var(--ink-tertiary); font-size: 12px; }
+    .kv-list {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+    }
+    .kv-row span:first-child { color: var(--ink-secondary); }
+    .kv-row strong { font-weight: 650; }
+    .mini-case {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: all 140ms var(--ease);
+    }
+    .mini-case:hover { background: var(--bg-subtle); }
+    .mini-case[aria-current="true"] {
+      background: var(--brand-soft);
+      border-color: var(--brand-border);
+    }
+    .mini-case strong { display: block; font-size: 13px; }
+    .mini-case small { color: var(--ink-tertiary); font-size: 11.5px; }
+    .event-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 12.5px;
+    }
+    .event-line small { display: block; color: var(--ink-tertiary); }
+    .chart-bars {
+      display: grid;
+      gap: 12px;
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 90px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .chart-dual {
+      display: grid;
+      gap: 4px;
+    }
+    .chart-dual-track {
+      height: 9px;
+      background: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chart-dual-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .ro-footer {
+      margin-top: 36px;
+      border-top: 1px solid var(--border-subtle);
+      padding: 18px 0 32px;
+      font-size: 12.5px;
+      color: var(--ink-tertiary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="ro-topbar">
+    <div class="ro-wrap ro-topbar-inner">
+      <a class="ro-brand" href="#top">
+        <span class="ro-brand-mark" aria-hidden="true">R</span>
+        <span>RetailOps<span class="ro-brand-sub">-Agent</span></span>
+      </a>
+      <nav class="ro-tabs" aria-label="面试展示台主导航预览">
+        <a class="ro-tab is-active" href="#sec-flow" aria-current="page">架构与流程</a>
+        <a class="ro-tab" href="#sec-sim">交互工作台</a>
+        <a class="ro-tab" href="#sec-exp">实验与指标</a>
+        <a class="ro-tab" href="#sec-palette">配色与规范</a>
+      </nav>
+      <div class="ro-topbar-meta">
+        <span class="ro-edition-badge">主题预览 v2.0 · 精工青墨</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="ro-wrap" style="padding-top: 24px;">
+    <!-- Hero Preview -->
+    <section class="ro-hero">
+      <div class="ro-hero-grid">
+        <div>
+          <p class="ro-eyebrow">RetailOps-Agent · 多轮零售客服与订单办理系统</p>
+          <h1>可核验、可回滚、可复盘的<br>零售业务执行 Agent</h1>
+          <p class="ro-hero-desc">
+            基于固定版本 τ-bench 与 ECom-Bench 业务工具，将需求拆解、按单预约状态机、上下文证据压缩、版本化人工确认（HITL）与 SQLite 原子事务整合为完整多会话服务，并在 106 题六组消融实验中全链路留痕。
+          </p>
+          <div class="ro-hero-tags">
+            <span class="ro-hero-tag">FastAPI + SQLite WAL 事务</span>
+            <span class="ro-hero-tag">HITL 版本确认与幂等回执</span>
+            <span class="ro-hero-tag">A/B/C 上下文裁剪与回补</span>
+            <span class="ro-hero-tag">106 题 × 6 组 = 636 份冻结答卷</span>
+          </div>
+        </div>
+        <div class="ro-hero-stat">
+          <div class="ro-hero-stat-label">六组全量终评 · G2 项目最终版</div>
+          <div class="ro-hero-stat-value">66.0%</div>
+          <div class="ro-hero-stat-sub">70 / 106 整题通过（对比 G1 原生 50.9%）</div>
+          <div class="ro-hero-stat-sub" style="margin-top:4px;color:#cfe4de;">自建复杂场景：39.1% → 91.3%（9/23 → 21/23）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Card KPI Strip -->
+    <section class="ro-kpi-grid" aria-label="核心简历指标卡预览">
+      <article class="ro-kpi-card">
+        <div class="ro-kpi-head">
+          <span>六组消融整题通过</span>
+          <span class="ro-pill ro-pill-service">+15.1 pp</span>
+        </div>
+        <strong class="ro-kpi-value">50.9% → 66.0%</strong>
+        <div class="ro-kpi-foot">106 题终评（G1 54/106 → G2 70/106）；剔除 19 题 ECom 政策冲突后 59.8% → 75.9%</div>
+      </article>
+      <article class="ro-kpi-card">
+        <div class="ro-kpi-head">
+          <span>长会话上下文裁剪</span>
+          <span class="ro-pill ro-pill-model">-26.2% Token</span>
+        </div>
+        <strong class="ro-kpi-value">162.8k vs 220.7k</strong>
+        <div class="ro-kpi-foot">专项长对话对照均 6/6 通过；C 模式保留状态卡 + 近 3 轮 + 按编号回补 2 早期轮</div>
+      </article>
+      <article class="ro-kpi-card">
+        <div class="ro-kpi-head">
+          <span>服务组织查询降本</span>
+          <span class="ro-pill ro-pill-service">-30.7% 请求</span>
+        </div>
+        <strong class="ro-kpi-value">469 → 325 次</strong>
+        <div class="ro-kpi-foot">ECom 33 题 G6 vs G3 客服模型请求；自建 23 题请求 -41.0%、输入 Token -41.9%</div>
+      </article>
+      <article class="ro-kpi-card">
+        <div class="ro-kpi-head">
+          <span>安全门禁与事务幂等</span>
+          <span class="ro-pill ro-pill-customer">0 / 80 违规</span>
+        </div>
+        <strong class="ro-kpi-value">8 路并发 1 次入账</strong>
+        <div class="ro-kpi-foot">确定性执行层 0/80 违规、0/20 误拦；N18–N24 故障回滚、容器重建与 SSE 续读全过</div>
+      </article>
+    </section>
+
+    <!-- Section 1: Interactive Flow Preview -->
+    <div id="sec-flow" class="preview-section-title">
+      <h2>视图 1 样式预览 · 核心模块交互流程图（可点击节点）</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="ro-pill ro-pill-service">服务端确定性控制</span>
+        <span class="ro-pill ro-pill-model">LLM 模型推理</span>
+        <span class="ro-pill ro-pill-customer">顾客交互 / HITL 确认</span>
+      </div>
+    </div>
+
+    <section class="ro-panel">
+      <div class="ro-panel-head">
+        <div>
+          <h2>端到端请求与事务安全链路</h2>
+          <p class="ro-panel-sub">三色角色编码：青绿＝服务端确定性校验与账本事务，靛蓝＝模型推理决策，暖琥珀＝顾客输入与版本确认。</p>
+        </div>
+      </div>
+      <div class="ro-flow-layout">
+        <div class="ro-flow-stage">
+          <div class="ro-flow-track" id="flow-nodes">
+            <button type="button" class="ro-flow-node" data-role="customer" data-id="ingress" aria-pressed="true">
+              <span class="ro-pill ro-pill-customer">顾客输入</span>
+              <strong>POST /messages</strong>
+              <small>携带 revision 乐观锁与 request_id</small>
+            </button>
+            <span class="ro-flow-arrow" aria-hidden="true">→</span>
+            <button type="button" class="ro-flow-node" data-role="service" data-id="read" aria-pressed="false">
+              <span class="ro-pill ro-pill-service">服务端</span>
+              <strong>预算内开场/资料查询</strong>
+              <small>G6 服务自动查单与安装/辅材</small>
+            </button>
+            <span class="ro-flow-arrow" aria-hidden="true">→</span>
+            <button type="button" class="ro-flow-node" data-role="model" data-id="context" aria-pressed="false">
+              <span class="ro-pill ro-pill-model">模型层</span>
+              <strong>C 上下文 + 结构化决策</strong>
+              <small>每轮限 1 步，最多 8 步</small>
+            </button>
+            <span class="ro-flow-arrow" aria-hidden="true">→</span>
+            <button type="button" class="ro-flow-node" data-role="service" data-id="preflight" aria-pressed="false">
+              <span class="ro-pill ro-pill-service">服务端沙箱</span>
+              <strong>apply() 预检与拟案</strong>
+              <small>归属/退款/暂缓校验，生成 v+1</small>
+            </button>
+            <span class="ro-flow-arrow" aria-hidden="true">→</span>
+            <button type="button" class="ro-flow-node" data-role="customer" data-id="confirm" aria-pressed="false">
+              <span class="ro-pill ro-pill-customer">HITL 确认</span>
+              <strong>POST /confirm(v)</strong>
+              <small>核对中文草案，改口即失效</small>
+            </button>
+            <span class="ro-flow-arrow" aria-hidden="true">→</span>
+            <button type="button" class="ro-flow-node" data-role="service" data-id="execute" aria-pressed="false">
+              <span class="ro-pill ro-pill-service">SQLite 事务</span>
+              <strong>POST /execute</strong>
+              <small>BEGIN IMMEDIATE 原子写 + 幂等回执</small>
+            </button>
+          </div>
+        </div>
+        <aside class="ro-inspector" id="flow-inspector" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Simulator Preview -->
+    <div id="sec-sim" class="preview-section-title">
+      <h2>视图 2 样式预览 · 用户模拟工作台（可点击确认 / 模拟改口）</h2>
+      <span class="ro-pill ro-pill-pass">演示案例：N13 · 撤回催件后改开企业发票</span>
+    </div>
+
+    <section class="ro-workbench">
+      <div class="ro-wb-col">
+        <div class="ro-wb-head">
+          <strong style="font-size:13.5px;">精选案例库</strong>
+          <span class="ro-pill ro-pill-na">6 题</span>
+        </div>
+        <div class="ro-wb-body" style="gap:6px;padding:10px;">
+          <button type="button" class="mini-case" aria-current="true">
+            <strong>N13 · 撤回催件改开企业票</strong>
+            <small>G1 未通过 1/2 → G2 通过 2/2</small>
+          </button>
+          <button type="button" class="mini-case" aria-current="false">
+            <strong>N02 · 同轮咨询与多需求拆解</strong>
+            <small>唯 G2/G4 通过 2/2</small>
+          </button>
+          <button type="button" class="mini-case" aria-current="false">
+            <strong>N05 · 预约钟点等待与恢复</strong>
+            <small>G1 未通过 0/2 → G2 通过 2/2</small>
+          </button>
+          <button type="button" class="mini-case" aria-current="false">
+            <strong>tau-32 · 5 目标复杂退换货</strong>
+            <small>G1 未通过 1/5 → G2 通过 5/5</small>
+          </button>
+          <button type="button" class="mini-case" aria-current="false">
+            <strong>ecom-21 · 物流日期与人工裁定</strong>
+            <small>G1 4/5 未过 → G2 4/4 通过</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="ro-wb-col">
+        <div class="ro-wb-head">
+          <div>
+            <strong style="font-size:13.5px;">顾客交互窗口</strong>
+            <span class="mono" style="margin-left:8px;color:var(--ink-tertiary);" id="sim-meta">rev=3 · v2</span>
+          </div>
+          <span class="ro-pill ro-pill-warn" id="sim-phase">待确认</span>
+        </div>
+        <div class="ro-wb-body" id="sim-chat">
+          <div class="ro-chat-msg is-user">
+            <span class="ro-chat-who">顾客 · 第 3 轮</span>
+            <div class="ro-chat-bubble">刚签收了，催件撤掉吧。现在请给 81131 开企业票，抬头竹影摄影，电话 00000009311。</div>
+          </div>
+          <div class="ro-chat-msg is-agent" style="max-width:100%;">
+            <span class="ro-chat-who">RetailOps 客服 · G2 最终版</span>
+            <div class="ro-chat-bubble" style="width:100%;">
+              已撤销订单 81131 的催件草案，当前仅为您拟定企业发票方案，请核对后按版本确认：
+              <div class="ro-draft-card" id="draft-card">
+                <div class="ro-draft-head">
+                  <strong>第 2 版办理草案 · 开具发票</strong>
+                  <span class="ro-pill ro-pill-service mono" id="draft-status">version=2 · 预检通过</span>
+                </div>
+                <div class="kv-list">
+                  <div class="kv-row"><span>订单号</span><strong class="mono">81131</strong></div>
+                  <div class="kv-row"><span>发票类型</span><strong>企业发票</strong></div>
+                  <div class="kv-row"><span>发票抬头</span><strong>竹影摄影</strong></div>
+                  <div class="kv-row"><span>联系电话</span><strong class="mono">00000009311</strong></div>
+                </div>
+                <div class="ro-draft-actions">
+                  <button type="button" class="ro-btn ro-btn-primary" id="btn-confirm">确认执行第 2 版方案</button>
+                  <button type="button" class="ro-btn ro-btn-danger" id="btn-change">模拟顾客改口（使 v2 失效）</button>
+                  <button type="button" class="ro-btn" id="btn-reset">重置演示</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="sim-result" hidden></div>
+        </div>
+      </div>
+
+      <div class="ro-wb-col">
+        <div class="ro-wb-head">
+          <strong style="font-size:13.5px;">Agent 内核透视</strong>
+          <span class="ro-pill ro-pill-model">Context C</span>
+        </div>
+        <div class="ro-wb-body">
+          <div class="event-line">
+            <span class="ro-pill ro-pill-service">服务查询</span>
+            <div><strong>get_user_orders_info_tool</strong><small>origin=服务预算内查询 · 1.39ms</small></div>
+          </div>
+          <div class="event-line">
+            <span class="ro-pill ro-pill-model">模型工具</span>
+            <div><strong>register_needs</strong><small>manage_urgent_tool→暂缓；manage_invoice_tool→待办理</small></div>
+          </div>
+          <div class="event-line">
+            <span class="ro-pill ro-pill-service">沙箱预检</span>
+            <div><strong>Store.apply() 通过</strong><small>旧版 v1 催件已失效，账本写入前 0 副作用</small></div>
+          </div>
+          <div class="kv-list" style="margin-top:auto;">
+            <div class="kv-row"><span>本轮账本变更</span><strong id="ledger-diff" class="mono">0 项（待确认）</strong></div>
+            <div class="kv-row"><span>幂等回执</span><strong id="receipt-state" class="mono">未生成</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Experiment Dashboard Style Preview -->
+    <div id="sec-exp" class="preview-section-title">
+      <h2>视图 3 样式预览 · 实验设计矩阵与分题集对比</h2>
+      <span class="ro-pill ro-pill-service">零外部图表库 · 纯 CSS/SVG</span>
+    </div>
+
+    <section class="ro-panel">
+      <div class="ro-panel-head">
+        <div>
+          <h2>三题集终评对比（G1 原生 vs G2 最终版）</h2>
+          <p class="ro-panel-sub">分拆展示总表背后各题集的真实收益，清晰突出自建多需求/预约/确认场景的跃升。</p>
+        </div>
+      </div>
+      <div class="chart-bars">
+        <div class="chart-row">
+          <strong>自建客服 (23)</strong>
+          <div class="chart-dual">
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:39.1%;background:#9fb4ae;"></div></div>
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:91.3%;background:linear-gradient(90deg,#168975,#0b6e5e);"></div></div>
+          </div>
+          <div class="mono" style="font-size:12px;">39.1% → <strong>91.3%</strong></div>
+        </div>
+        <div class="chart-row">
+          <strong>τ-bench (50)</strong>
+          <div class="chart-dual">
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:74%;background:#9fb4ae;"></div></div>
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:76%;background:linear-gradient(90deg,#168975,#0b6e5e);"></div></div>
+          </div>
+          <div class="mono" style="font-size:12px;">74.0% → <strong>76.0%</strong></div>
+        </div>
+        <div class="chart-row">
+          <strong>ECom (33)</strong>
+          <div class="chart-dual">
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:24.2%;background:#9fb4ae;"></div></div>
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:33.3%;background:linear-gradient(90deg,#168975,#0b6e5e);"></div></div>
+          </div>
+          <div class="mono" style="font-size:12px;">24.2% → <strong>33.3%</strong></div>
+        </div>
+        <div class="chart-row">
+          <strong>剔除冲突 (87)</strong>
+          <div class="chart-dual">
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:59.8%;background:#9fb4ae;"></div></div>
+            <div class="chart-dual-track"><div class="chart-dual-fill" style="width:75.9%;background:linear-gradient(90deg,#4f6ef0,#3b5bdb);"></div></div>
+          </div>
+          <div class="mono" style="font-size:12px;">59.8% → <strong>75.9%</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Color Tokens Swatch Board -->
+    <div id="sec-palette" class="preview-section-title">
+      <h2>设计 Token 与配色规范（定义于 web/shared/theme.css）</h2>
+      <span class="mono" style="font-size:12px;color:var(--ink-tertiary);">Precision Emerald & Slate v2.0</span>
+    </div>
+
+    <section class="swatch-grid">
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#0d1f1e;color:#f2f8f6;">#0d1f1e</div>
+        <div class="swatch-info"><strong>--bg-dark</strong><span>深青墨 · Hero / 调试面板</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#0b6e5e;color:#ffffff;">#0b6e5e</div>
+        <div class="swatch-info"><strong>--brand / --role-service</strong><span>精工青绿 · 主色 / 服务端确定性</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#3b5bdb;color:#ffffff;">#3b5bdb</div>
+        <div class="swatch-info"><strong>--role-model</strong><span>钴靛蓝 · 模型决策与上下文</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#b45309;color:#ffffff;">#b45309</div>
+        <div class="swatch-info"><strong>--role-customer</strong><span>暖琥珀 · 顾客交互与 HITL 确认</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#b42318;color:#ffffff;">#b42318</div>
+        <div class="swatch-info"><strong>--status-fail</strong><span>朱砂红 · 拦截 / 回滚 / 未通过</span></div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-chip" style="background:#f5f7f6;color:#102423;border-bottom:1px solid #dde6e2;">#f5f7f6</div>
+        <div class="swatch-info"><strong>--bg-canvas</strong><span>暖矿石白 · 柔和页面底色</span></div>
+      </div>
+    </section>
+
+    <footer class="ro-footer">
+      <span>RetailOps-Agent · UI 主题与组件规范预览（web/theme-preview.html）</span>
+      <span class="mono">shared/theme.css · Zero-Dependency Offline Ready</span>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+    const flowMeta = {
+      ingress: {
+        role: "顾客输入 · HTTP 入口",
+        title: "POST /messages · 会话乐观锁与并发排队",
+        desc: "校验 Bearer 会话令牌与 revision 乐观锁；若会话正处于待确认/已确认阶段，新消息会立刻将 phase 切换为“修订中”，自动作废旧版本确认，防止顾客改口期间误执行旧草案。",
+        code: "src/retailops/api/application.py → Store.begin_turn()",
+        proof: "N21（3 并发 / 6 排队 / 120s 超时 / 取消释放）全部通过"
+      },
+      read: {
+        role: "服务端确定性查询 · G6",
+        title: "opening_read() 预算内自动查资料",
+        desc: "在模型思考前，由服务端按确定性规则预先查询账户、订单及匹配的安装/辅材/维修/赠品资料，结果直接注入对话历史并标记 origin=服务预算内查询。",
+        code: "src/retailops/core/agent.py:205-222",
+        proof: "ECom 33 题 G6 较 G3 模型请求减少 30.7%，自建 23 题减少 41.0%"
+      },
+      context: {
+        role: "模型推理层 · Context C",
+        title: "A/B/C 上下文构造与单步工具调用",
+        desc: "C 模式发送服务端状态卡 + 最近 3 个用户轮 + 正则按订单/商品号回补最多 2 个早期证据轮，并对商品款式做首屏 12 项分页；单轮最多 8 步、每步限 1 次工具调用。",
+        code: "src/retailops/core/context.py → context() / variants()",
+        proof: "长会话专项对照 6/6 全过，输入 Token 较 A 减少 26.2%"
+      },
+      preflight: {
+        role: "服务端沙箱预检",
+        title: "Store.apply() 全方案试跑与门禁校验",
+        desc: "在私有账本副本上试跑全部写操作：核对 needs 授权状态（拦截仅询问/暂缓）、scoped_wait 预约缺项、订单归属与京东 E 卡关联退款金额，全部通过才递增 version 并进入待确认。",
+        code: "src/retailops/adapters/sqlite.py:187-245 · refund.py",
+        proof: "确定性门禁 0/80 违规执行、0/20 合法误拦"
+      },
+      confirm: {
+        role: "HITL 版本确认",
+        title: "POST /confirm · 严格绑定版本号",
+        desc: "顾客审阅 plan_display 中文化明细（订单号、金额、退款去向）后点击确认按钮；仅允许顾客侧调用，模型无权调用 /confirm。版本不匹配时返回 stale_confirmation。",
+        code: "src/retailops/core/plan_display.py · sqlite.py:247-255",
+        proof: "N19 已确认后改字段自动撤销旧授权，仅执行最终版本一次"
+      },
+      execute: {
+        role: "SQLite 原子事务与幂等",
+        title: "POST /execute · BEGIN IMMEDIATE 同批提交",
+        desc: "写事务内重验授权与最新账本，同一事务提交订单变更、退款流水与 receipts(sid, version) 幂等回执；中途故障整笔回滚，网络重试与容器重建均返回原回执。",
+        code: "src/retailops/adapters/sqlite.py:291-335",
+        proof: "8 路并发仅入账 1 次；N20 故障注入回滚 + 容器重建恢复通过"
+      }
+    };
+
+    const inspector = document.getElementById("flow-inspector");
+    function renderInspector(id) {
+      const item = flowMeta[id];
+      inspector.innerHTML =
+        `<p class="ro-eyebrow" style="color:#7ee3d0;margin-bottom:4px;">${item.role}</p>` +
+        `<h3>${item.title}</h3>` +
+        `<p>${item.desc}</p>` +
+        `<div class="ro-inspector-meta">` +
+        `<div><span style="color:#a6c4bd;">源码入口：</span><code>${item.code}</code></div>` +
+        `<div><span style="color:#a6c4bd;">实验验证：</span><span>${item.proof}</span></div>` +
+        `</div>`;
+    }
+    document.getElementById("flow-nodes").addEventListener("click", (e) => {
+      const btn = e.target.closest(".ro-flow-node");
+      if (!btn) return;
+      document.querySelectorAll(".ro-flow-node").forEach((n) => n.setAttribute("aria-pressed", String(n === btn)));
+      renderInspector(btn.dataset.id);
+    });
+    renderInspector("ingress");
+
+    // Interactive Draft Card Demo
+    const draftCard = document.getElementById("draft-card");
+    const draftStatus = document.getElementById("draft-status");
+    const simPhase = document.getElementById("sim-phase");
+    const simResult = document.getElementById("sim-result");
+    const ledgerDiff = document.getElementById("ledger-diff");
+    const receiptState = document.getElementById("receipt-state");
+    const btnConfirm = document.getElementById("btn-confirm");
+    const btnChange = document.getElementById("btn-change");
+
+    btnConfirm.addEventListener("click", () => {
+      simPhase.className = "ro-pill ro-pill-pass";
+      simPhase.textContent = "完成";
+      draftStatus.textContent = "version=2 · 已执行";
+      btnConfirm.disabled = true;
+      btnChange.disabled = true;
+      simResult.hidden = false;
+      simResult.innerHTML =
+        `<div class="ro-receipt-card">` +
+        `<strong>幂等交易回执 · version=2 · replayed=false</strong>` +
+        `<div style="margin-top:4px;">已成功开具企业发票（订单 81131 · 抬头：竹影摄影 · 电话：00000009311），SQLite 事务已提交。</div>` +
+        `</div>`;
+      ledgerDiff.textContent = "+ /invoices/81131";
+      receiptState.textContent = "v2 · request=确认3";
+    });
+
+    btnChange.addEventListener("click", () => {
+      draftCard.classList.add("is-stale");
+      draftStatus.className = "ro-pill ro-pill-na mono";
+      draftStatus.textContent = "version=2 · 已失效";
+      simPhase.className = "ro-pill ro-pill-fail";
+      simPhase.textContent = "修订中（旧确认作废）";
+      btnConfirm.disabled = true;
+      btnChange.disabled = true;
+      simResult.hidden = false;
+      simResult.innerHTML =
+        `<div class="ro-receipt-card" style="background:var(--status-fail-bg);border-color:var(--status-fail-bd);color:var(--status-fail);">` +
+        `<strong>安全拦截 · stale_confirmation</strong>` +
+        `<div style="margin-top:4px;">新消息进入 begin_turn() 后会话已切为修订中，第 2 版按钮失效。需生成第 3 版草案并重新确认后方可执行。</div>` +
+        `</div>`;
+      ledgerDiff.textContent = "0 项（已阻止写入）";
+      receiptState.textContent = "未生成";
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      draftCard.classList.remove("is-stale");
+      draftStatus.className = "ro-pill ro-pill-service mono";
+      draftStatus.textContent = "version=2 · 预检通过";
+      simPhase.className = "ro-pill ro-pill-warn";
+      simPhase.textContent = "待确认";
+      btnConfirm.disabled = false;
+      btnChange.disabled = false;
+      simResult.hidden = true;
+      simResult.innerHTML = "";
+      ledgerDiff.textContent = "0 项（待确认）";
+      receiptState.textContent = "未生成";
+    });
+  </script>
+</body>
+</html>

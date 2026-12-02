@@ -23,9 +23,13 @@
           ><a class="ro-tab" href="#metrics">实验与指标</a
           ><a class="ro-tab" href="#audit">逐题复核</a>
         </nav>
-        <span class="ro-edition-badge" id="edition">@@EDITION@@</span>
+        <div class="ro-topbar-meta">
+          <button type="button" class="ro-btn ro-btn-sm" id="tour-toggle" aria-pressed="false">3 分钟导览</button>
+          <span class="ro-edition-badge" id="edition">@@EDITION@@</span>
+        </div>
       </div>
     </header>
+    <aside id="tour-bar" class="ro-wrap tour-bar" hidden aria-label="面试三分钟导览"></aside>
     <main id="main" class="ro-wrap"></main>
     <footer class="ro-wrap ro-footer">
       <strong>RetailOps-Agent</strong
