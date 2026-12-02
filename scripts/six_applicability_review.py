@@ -60,6 +60,8 @@ def execute(d,out,extra=False):
         if extra:goals["T1"]=ALTERNATIVES[q]
         task=read(d/"题源"/(q+".json"));source={k:v for k,v in task.items() if k not in ("业务政策","参考验收","证据")}
         members=sorted([f"{q}-G{g}-R1" for g in range(1,7)],key=lambda s:hashlib.sha256(s.encode()).digest())
+        if (d/"增量位置.json").exists():
+            members=sorted((s for s in idx if s.rsplit("-",2)[0]==q),key=lambda s:hashlib.sha256(s.encode()).digest())
         cases[q]=(goals,source,dict(zip("甲乙丙丁戊己",members)))
     if not extra:save(out/"编码表.json",{q:v[2] for q,v in cases.items()})
     prefix="替代处置" if extra else ""
@@ -78,7 +80,10 @@ def execute(d,out,extra=False):
                 if len(items)!=len(goals) or {x[0] for x in items}!=set(goals):raise ValueError("目标不齐")
                 if not all(s in STATES and isinstance(c,list) and c and set(c)<=refs[tag] and isinstance(why,str) and why.strip() for _,s,c,why in items):raise ValueError("证据或状态无效")
             return v
-        r.run(prefix+stage,q,RULE+("对分歧回看原话、客观状态与顾客脚本后裁决。" if stage=="裁决" else ""),data,valid)
+        rule=RULE
+        if (d/"增量位置.json").exists():
+            rule=rule.replace("六份独立轨迹","本批独立轨迹").replace("隐藏组六组顺序","组号已隐藏")+" 仅返回输入中实际存在的答卷标签。"
+        r.run(prefix+stage,q,rule+("对分歧回看原话、客观状态与顾客脚本后裁决。" if stage=="裁决" else ""),data,valid)
     def run(keys,stage):
         errs=batch(r,keys,lambda q:job(q,stage),18)
         if errs and not r.stop.is_set():errs=batch(r,errs,lambda q:job(q,stage),8)

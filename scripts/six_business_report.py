@@ -121,7 +121,8 @@ def main(d):
     base=d.parent
     if not (d/"政策复查完成.json").is_file():
         raise RuntimeError("等待ECom政策清单复查，暂缓发行")
-    if not (d/"暂缓专项完成.json").is_file():
+    incremental=(d/"增量位置.json").exists()
+    if not incremental and not (d/"暂缓专项完成.json").is_file():
         raise RuntimeError("等待暂缓和恢复的真实操作核对")
     defer_counts={g:Counter() for g in ("G3","G4")}
     for f in (d/"暂缓恢复专项").glob("*.json"):
@@ -174,6 +175,13 @@ def main(d):
                  规则核验="N13目标与授权由账本、授权和草案确定" if key=="N13" else "",
                  指标=metrics[slot]["指标"],原有分项=metrics[slot]["分项"],重复查询=repeated(ev),**evidence[slot])
         rows.append(row)
+    if incremental:
+        if len(cards)!=106 or sorted(v["位置"] for v in rows)!=sorted(read(d/"增量位置.json")):
+            raise ValueError("增量回评不完整")
+        save(d/"交付/判分表.json",cards)
+        save(d/"交付/逐位置业务分.json",rows)
+        save(d/"交付/逐条客服消息核验.json",turn_audit)
+        return
     if len(cards)!=106 or len(rows)!=636 or len({r["位置"] for r in rows})!=636: raise ValueError("回评不完整")
     groups={g:[r for r in rows if r["组号"]==g] for g in GROUPS}
     if any(len(v)!=106 for v in groups.values()): raise ValueError("各组计划数不一致")

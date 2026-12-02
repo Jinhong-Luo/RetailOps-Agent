@@ -159,7 +159,9 @@ def main():
     r=Review(d)
     tasks=sorted(p.stem for p in (d/"题源").glob("*.json"))
     slots=sorted(p.stem for p in (d/"证据").glob("*.json"))
-    if len(tasks)!=106 or len(slots)!=636 or not 1<=args.并发<=50:
+    manifest=d/"增量位置.json"
+    complete=slots==sorted(read(manifest)) if manifest.exists() else len(slots)==636
+    if len(tasks)!=106 or not complete or not 1<=args.并发<=50:
         raise ValueError("实验范围或并发配置不符")
     for stage,keys,method in [("判分表",tasks,r.prepare_card),("初评",slots,r.grade)]:
         pending=batch(r,keys,method,args.并发)

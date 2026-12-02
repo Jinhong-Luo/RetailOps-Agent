@@ -10,6 +10,8 @@ def run(d,workers=16):
     reviewer=Review(d)
     tasks=sorted(p.stem for p in (d/"题源").glob("ecom-*.json"))
     slots=[f"{q}-G{i}-R1" for q in tasks for i in range(1,7)]
+    if (d/"增量位置.json").exists():
+        slots=[s for s in read(d/"增量位置.json") if s.startswith("ecom-")]
     conflict={}
     notes={}
     for q in tasks:

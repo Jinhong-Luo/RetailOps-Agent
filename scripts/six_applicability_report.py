@@ -72,6 +72,13 @@ def main(d,o):
         report.append(dict(**r,目标明细=items,授权和过程=checks,原始核验=checked,原轨迹=index[slot]['来源'],采用审阅=level))
         sums[group].update({k:v for k,v in r.items() if isinstance(v,int)});sums[group][outcome]+=1
         pairs[q][group]=(r['旧适用'],r['适用'])
+    manifest=d/"增量位置.json"
+    if manifest.exists():
+        assert sorted(r["位置"] for r in report)==sorted(read(manifest)) and len(pairs)==106
+        save(o/"逐位置复核依据.json",report)
+        save(o/"逐目标变动.json",differences)
+        save(o/"汇总.json",{k:dict(c) for k,c in sums.items()})
+        return
     assert len(report)==636 and len(pairs)==106
     assert all(c['适用']==c['完成']+c['未完成']+c['目标证据不足'] and c['候选']==c['适用']+c['不适用'] for c in sums.values())
     divergent=lambda i:sorted(q for q,group in pairs.items() if len({v[i] for v in group.values()})>1)
