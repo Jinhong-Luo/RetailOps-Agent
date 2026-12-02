@@ -49,7 +49,8 @@ def summary(rows):
     return {"题数":len(rows),"整题通过":sum(r["整题"] == "通过" for r in rows),
             "整题未通过":sum(r["整题"] == "未通过" for r in rows),
             "证据不足":sum(r["整题"] == "证据不足" for r in rows),
-            **{k: round(sum(r["指标"][k] for r in rows),2) for k in keys}}
+            "用时有记录":sum(r["指标"].get("本次用时秒") is not None for r in rows),
+            **{k: round(sum(r["指标"][k] for r in rows if r["指标"].get(k) is not None),2) for k in keys}}
 
 
 def run(batch, archive, final):
