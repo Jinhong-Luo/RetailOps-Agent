@@ -73,6 +73,12 @@ def main(batch,folder,job):
     spec=read_json(job)
     key=spec["组号"]
     group=activate(key)
+    if group.memory != "关闭":
+        root=(batch/"按题经验").resolve()
+        folder=(root/spec["题键"]).resolve()
+        if folder.parent!=root or not (folder/"snapshot.json").is_file():
+            raise ValueError("缺少本题独立的脱敏记忆快照")
+        os.environ["RETAILOPS_SCOPED_MEMORY"]=str(folder)
     suite=spec["题集"]
     begin=time.monotonic()
     with gateway(batch,folder,suite):

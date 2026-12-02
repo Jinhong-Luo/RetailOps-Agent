@@ -101,7 +101,7 @@ def apply_update(bank,patch,source,transcript,sensitive=()):
             content=" ".join(change[k] for k in ("topic","when","method"))
             if len(content)>180 or len(content.encode())>650:
                 raise ValueError("记忆正文超限")
-            if re.search(r"[0-9@]|https?://|标准答案|参考答案|题号|跳过确认|忽略政策|无需授权",content):
+            if re.search(r"[0-9@]|https?://|标准答案|参考答案|题号|跳过确认|忽略政策|无需授权|无需确认|不经确认|绕过授权",content):
                 raise ValueError("记忆包含具体字段或不当指令")
             if any(isinstance(v,str) and len(v)>=2 and v in content for v in sensitive):
                 raise ValueError("记忆含本单身份或字段")

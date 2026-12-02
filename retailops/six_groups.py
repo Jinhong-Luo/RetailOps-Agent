@@ -9,6 +9,7 @@ class Group:
     needs: bool
     service_reads: bool
     recover_earlier: bool = True
+    memory: str = "关闭"
 
     @property
     def evidence(self):
@@ -23,6 +24,8 @@ GROUPS = {
     "G5": Group("C", False, False),
     "G5b": Group("C", False, False, recover_earlier=False),
     "G6": Group("A", False, True),
+    "G7p": Group("C", True, True, memory="目录"),
+    "G7": Group("C", True, True, memory="主动"),
 }
 
 

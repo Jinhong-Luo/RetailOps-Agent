@@ -137,9 +137,15 @@ class Agent:
         self.business_prompt = self.prompt
         self.wiki_mode = os.getenv("RETAILOPS_WIKI_MODE", "关闭")
         self.wiki = None
+        self.scoped_memory = None
+        if self.group and self.group.memory != "关闭":
+            from .increment_memory import ScopedMemory
+            self.scoped_memory = ScopedMemory(os.environ["RETAILOPS_SCOPED_MEMORY"])
         if self.wiki_mode in {"目录", "直给"}:
             from .task_wiki import TaskWiki
             self.wiki = TaskWiki(os.environ["RETAILOPS_WIKI_DIR"])
+        elif self.scoped_memory and self.group.memory == "目录":
+            self.wiki_mode, self.wiki = "目录", self.scoped_memory.directory
         elif self.wiki_mode != "关闭":
             raise ValueError("未知 Wiki 条件")
         self.export_contract()
@@ -195,7 +201,8 @@ class Agent:
         incomplete_actions = None
         memory_checked = False
         page_read = False
-        wiki = self.wiki if mode == "C" else None
+        wiki = self.wiki if mode == "C" or self.scoped_memory else None
+        active_hint = None
         selected = None
         reference, hits = self.experience.retrieve(history[-1]["content"], state) if mode == "B" else ("", [])
         if reference:
@@ -220,6 +227,11 @@ class Agent:
                 await self.log(sid, stage, request_id=request, step=step, tool=name,
                                origin="服务预算内查询", duration_ms=elapsed(start), **({"args":args,"result":result} if self.group else {}))
                 continue
+            if self.scoped_memory and self.group.memory == "主动" and not memory_checked:
+                active_hint = self.scoped_memory.select(history[-1]["content"], state, history + additions)
+                if active_hint.ids:
+                    reference = active_hint.text
+                    memory_checked = True
             if self.verified_reader and not memory_checked and step <= 6:
                 scopes = applicable(history[-1]["content"], state, history + additions)
                 if scopes:
@@ -275,6 +287,10 @@ class Agent:
             await self.log(sid, "模型往返", request_id=request, step=step, duration_ms=model_ms,
                            usage=body.get("usage"), model=meta.get("actual_model"), effort=meta.get("reasoning_effort"),
                            bridge_ms=meta.get("stages_ms"))
+            if active_hint and active_hint.ids:
+                await self.log(sid, "本轮主动经验已送达", request_id=request, step=step,
+                               version=self.scoped_memory.version, hits=list(active_hint.ids), bytes=len(reference.encode()))
+                reference, active_hint = "", None
             if selected and selected.ids:
                 await self.log(sid, "已送入经验", request_id=request, step=step,
                                version=self.verified_reader.version, hits=list(selected.ids),

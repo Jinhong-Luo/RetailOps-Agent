@@ -74,6 +74,10 @@ def run(batch):
     writes_file=out/"原生写入离线接入.json"
     if writes_file.is_file():
         native_set.update(read_json(writes_file)["题号"])
+    wave_file=out/"本轮位置.json"
+    wave=set(read_json(wave_file)) if wave_file.exists() else None
+    if wave is not None and (not wave or not wave <= {p["位置"] for p in plan["正式对话位置"]}):
+        raise ValueError("本轮位置超出冻结排期")
     held=[]
     done=set()
     for pos in plan["正式对话位置"]:
@@ -83,6 +87,8 @@ def run(batch):
             held.append(dict(job,原因="原生自建跨题卡的文字授权和等价写账尚待验收"))
         elif verified(root/pos["位置"],pos["位置"]):
             done.add(pos["位置"])
+        elif wave is not None and pos["位置"] not in wave:
+            continue
         elif fill_missing:
             pending[q].append(job)
         elif pos["位置"] in retry_limits:
