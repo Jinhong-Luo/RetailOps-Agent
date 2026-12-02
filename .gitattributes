@@ -1,2 +1,4 @@
 requirements/measured.txt text eol=lf
 data/ecom-text-plan.json text eol=lf
+docs/实验结果/**/*.md text eol=lf
+docs/实验结果/**/*.html text eol=lf
