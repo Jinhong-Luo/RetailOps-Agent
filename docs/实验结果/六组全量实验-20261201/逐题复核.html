@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>逐题复核 · RetailOps-Agent</title>
+  <style>:root {
+  --ink: #142e31;
+  --muted: #496369;
+  --line: #cbdad6;
+  --bg: #f4f7f4;
+  --paper: #fff;
+  --blue: #006357;
+  --soft: #e1f2e9;
+  --red: #9b362b;
+  --redbg: #faece8;
+  --gold: #795316;
+  --goldbg: #faf1d9;
+  font-family: Inter,"Source Sans 3","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 3px;
+}
+
+button,input,select {
+  font: inherit;
+}
+
+button,summary,select {
+  cursor: pointer;
+}
+
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible {
+  outline: 3px solid #a05a06;
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: min(1144px,calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.skip {
+  position: absolute;
+  left: -10000px;
+}
+
+.skip:focus {
+  left: 12px;
+  top: 8px;
+  z-index: 5;
+  background: white;
+  padding: 8px;
+}
+
+.top {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.nav {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.05em;
+  display: flex;
+  align-items: center;
+}
+
+.brand>span:last-child {
+  color: var(--muted);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  background: #124d45;
+  color: white;
+  font-family: Georgia,serif;
+  font-size: 22px;
+  margin-right: 10px;
+  border-radius: 7px;
+}
+
+.nav nav {
+  display: flex;
+  gap: 22px;
+  align-self: stretch;
+}
+
+.nav a {
+  display: grid;
+  align-items: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 14px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+
+.nav a[aria-current=page] {
+  color: var(--blue);
+  border-color: var(--blue);
+  font-weight: 700;
+}
+
+main {
+  padding-block: 28px 8px;
+}
+
+.hero {
+  background: #123f3d;
+  color: #f4faf6;
+  border-radius: 15px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  padding: 35px 38px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: .075em;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 0 0 9px;
+}
+
+.hero .eyebrow,.hero-metric dt {
+  color: #b5ded4;
+}
+
+.hero h1,#review-heading h1 {
+  font-size: clamp(32px,5vw,54px);
+  letter-spacing: -.045em;
+  line-height: 1.13;
+  margin: 0;
+}
+
+.hero p:last-child {
+  margin: 14px 0 0;
+  line-height: 1.65;
+  color: #d8e9e4;
+}
+
+.hero-metric {
+  margin: 0;
+  border-left: 1px solid #5f827d;
+  padding-left: 32px;
+  min-width: 215px;
+}
+
+.hero-metric dt,.hero-metric dd:last-child {
+  font-size: 14px;
+}
+
+.hero-metric dd {
+  margin: 3px 0;
+}
+
+.hero-metric dd:nth-child(2) {
+  font-size: clamp(28px,4vw,42px);
+  font-weight: 690;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+  margin: 16px 0 24px;
+}
+
+.metric,.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+
+.metric {
+  padding: 18px 23px;
+}
+
+.metric p,.metric small {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+}
+
+.metric strong {
+  display: block;
+  font-size: clamp(23px,3.2vw,34px);
+  letter-spacing: -.045em;
+  margin: 2px 0 3px;
+}
+
+.panel {
+  padding: 24px 26px;
+  margin: 0 0 20px;
+}
+
+h2,h3 {
+  margin: 0;
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+
+h2 {
+  font-size: 24px;
+}
+
+h3 {
+  font-size: 18px;
+}
+
+.hint,#review-heading>p:last-child {
+  margin: 7px 0 16px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.section-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#match-count {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+}
+
+th,td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #dfe8e3;
+  white-space: nowrap;
+}
+
+thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 630;
+  background: #f3f7f4;
+}
+
+th[scope=row] {
+  font-weight: 600;
+}
+
+.group-table .focus-row td,.group-table .focus-row th {
+  background: #f1f8f4;
+}
+
+.group-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.barbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track {
+  background: #d9e7df;
+  border-radius: 4px;
+  height: 7px;
+  width: clamp(40px,6vw,90px);
+  overflow: hidden;
+}
+
+.track i {
+  display: block;
+  background: #3a8676;
+  height: 100%;
+}
+
+.focus-row .track i {
+  background: #0a6052;
+}
+
+.definitions {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.definitions summary {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.definitions p {
+  margin: 8px 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+  align-items: end;
+  margin: 10px 0 16px;
+}
+
+.filters label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.filters input,.filters select,.reset {
+  border: 1px solid #aec1ba;
+  border-radius: 7px;
+  background: white;
+  padding: 8px 10px;
+  color: var(--ink);
+  min-height: 37px;
+  font-size: 14px;
+}
+
+.filters input {
+  width: 150px;
+}
+
+.reset {
+  border-color: transparent;
+  background: transparent;
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.grid-scroll {
+  max-height: 365px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.matrix {
+  min-width: 580px;
+}
+
+.matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.matrix th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+}
+
+.matrix thead th:first-child {
+  z-index: 2;
+  background: #f3f7f4;
+}
+
+.matrix td,.matrix th {
+  padding: 6px 10px;
+}
+
+.matrix thead th {
+  padding-block: 11px;
+}
+
+.matrix td button,.pill {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  display: inline-block;
+  font-weight: 640;
+}
+
+.pass {
+  color: var(--blue);
+  background: var(--soft);
+}
+
+.fail {
+  color: var(--red);
+  background: var(--redbg);
+}
+
+.unknown {
+  color: var(--gold);
+  background: var(--goldbg);
+}
+
+.na {
+  color: var(--muted);
+  background: #eef2ef;
+}
+
+.matrix td button[aria-pressed=true] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+#empty {
+  padding: 0 14px;
+  color: var(--muted);
+}
+
+.action {
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.decision-list, .decision-note {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--blue);
+  background: #f1f8f4;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.decision-list ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.decision-note p {
+  margin: 5px 0;
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(120px,1fr));
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+
+.stage {
+  border-top: 2px solid var(--line);
+  padding: 9px 0;
+}
+
+.stage:last-child {
+  border-color: var(--blue);
+}
+
+.stage span:first-child {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.tally {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 10px 0;
+  line-height: 1.7;
+}
+
+.proof-group {
+  margin: 19px 0 0;
+}
+
+.goal {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  line-height: 1.65;
+}
+
+.goal-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.goal-title strong {
+  flex: 1;
+}
+
+.goal p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.refs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.ref {
+  background: transparent;
+  color: var(--blue);
+  border: 1px solid var(--line);
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.evidence-item {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 1px;
+  font-size: 14px;
+}
+
+.evidence-item summary {
+  color: var(--blue);
+}
+
+.evidence-item pre {
+  font: 13px/1.6 "Source Sans 3","Microsoft YaHei",sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f7f4;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.no-proof {
+  color: var(--muted);
+}
+
+#review-heading {
+  margin: 9px 0 23px;
+}
+
+body[data-mode=overview] #review-heading,body[data-mode=review] #overview {
+  display: none;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 26px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media(max-width:680px) {
+  .wrap {
+    width: calc(100% - 26px);
+  }
+  .nav {
+    min-height: 52px;
+  }
+  .nav nav {
+    gap: 12px;
+  }
+  .nav a {
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .hero {
+    padding: 22px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    border-left: 0;
+    border-top: 1px solid #5f827d;
+    padding: 9px 0 0;
+  }
+  .hero-metric dd:nth-child(2) {
+    font-size: 25px;
+  }
+  .metrics {
+    gap: 6px;
+    margin: 10px 0 16px;
+  }
+  .metric {
+    padding: 10px;
+  }
+  .metric strong {
+    font-size: 20px;
+  }
+  .metric p,.metric small {
+    font-size: 11px;
+  }
+  .panel {
+    padding: 16px 12px;
+    border-radius: 10px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .filters input,.filters select {
+    width: 100%;
+    min-width: 0;
+  }
+  .reset {
+    justify-self: start;
+    padding: 3px;
+  }
+  .stages {
+    grid-template-columns: 1fr 1fr;
+  }
+  .section-head {
+    align-items: flex-start;
+  }
+  .action {
+    max-width: 110px;
+  }
+  th,td {
+    padding: 8px;
+  }
+  .goal-title {
+    flex-wrap: wrap;
+  }
+  .barbox {
+    gap: 5px;
+  }
+  .track {
+    width: 34px;
+  }
+}
+
+@media print {
+  .top,.filters,.action,.skip {
+    display: none;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .scroll {
+    overflow: visible;
+    max-height: none;
+  }
+  .hero {
+    color: #132f2f;
+    background: white;
+    border: 1px solid #96aaa1;
+  }
+  .hero .eyebrow,.hero p:last-child,.hero-metric dt {
+    color: #425851;
+  }
+  .panel {
+    break-inside: auto;
+  }
+  .matrix th {
+    position: static!important;
+  }
+}
+</style>
+</head>
+<body data-mode="review" data-access="public">
+<a class="skip" href="#content">跳到正文</a>
+<header class="top">
+  <div class="wrap nav">
+    <span class="brand"><span class="mark" aria-hidden="true">R</span> RetailOps<span>-Agent</span></span>
+    <nav aria-label="报告导航"><a id="nav-overview" href="六组实验结果.html">成绩总览</a><a id="nav-review" href="逐题复核.html">逐题复核</a></nav>
+  </div>
+</header>
+<main id="content" class="wrap">
+  <div id="overview">
+    <section class="hero">
+      <div><p class="eyebrow" id="edition">零售客服实验 · 2026 年 12 月 2 日复核</p>
+        <h1>六组实验结果</h1>
+        <p id="scope"></p>
+      </div>
+      <dl class="hero-metric"><dt>整题通过</dt><dd id="overall-pass"></dd><dd id="overall-rate"></dd></dl>
+    </section>
+    <div class="metrics" id="metrics"></div>
+    <section class="panel" aria-labelledby="groups-title">
+      <h2 id="groups-title">六组对照</h2>
+      <p class="hint">每组回答同样的 106 道题。整题通过还要满足授权及题目列明的过程要求。</p>
+      <div class="scroll" tabindex="0" aria-label="六组成绩表，可横向滚动"><table class="group-table"><thead><tr>
+        <th>组别</th><th>整题通过率</th><th>通过</th><th>未通过</th><th>证据不足</th><th>目标完成 / 适用</th>
+      </tr></thead><tbody id="group-rows"></tbody></table></div>
+      <aside class="decision-list" id="decision-summary" aria-labelledby="decisions-title" hidden>
+        <h3 id="decisions-title">ECom-21 人工裁定</h3><ul id="decision-links"></ul>
+      </aside>
+      <details class="definitions"><summary>分母和评分版本怎么读？</summary>
+        <p>顾客要办三件事，办成两件，目标记为 2/3。顾客主动撤回、或客观条件不成立的事项可以移出分母。客服失误导致办不成的仍算未完成。证据不足的适用目标也留在分母中。</p>
+        <p>“冻结原分”沿用当时各题集的规则。N13 单题复核调整了自建题的三份答卷。业务评分第二版及目标适用性复核采用项目自定义规则。人工裁定列明了改判的答卷和依据。各版都使用同一批答卷。</p>
+      </details>
+    </section>
+  </div>
+  <section id="review-heading"><p class="eyebrow">零售客服实验 · 逐位置证据</p><h1>逐题复核</h1><p>选择题号与组别，可以查看顾客目标、授权及过程的判定。公开页展示脱敏条款编号和分项结论。</p></section>
+  <section class="panel" id="matrix" aria-labelledby="matrix-title">
+    <div class="section-head"><div><h2 id="matrix-title">逐题对照</h2><p class="hint">点击任一组的结论，查看这份答卷在各评分版本中的成绩。</p></div><span id="match-count" role="status"></span></div>
+    <form class="filters" id="filters" role="search">
+      <label>题号<input id="search" type="search" placeholder="例如 N13" autocomplete="off"></label>
+      <label>题集<select id="suite"><option value="">全部题集</option><option>τ-bench</option><option>ECom</option><option>自建客服</option></select></label>
+      <label>判断哪一组<select id="group"><option value="">任一组</option></select></label>
+      <label>整题结论<select id="verdict"><option value="">全部结论</option><option>通过</option><option>未通过</option><option>证据不足</option></select></label>
+      <button type="reset" class="reset">清除筛选</button>
+    </form>
+    <div id="matrix-scroll" class="scroll grid-scroll" tabindex="0" aria-label="逐题对照表，可横向或纵向滚动">
+      <table class="matrix"><thead><tr id="matrix-head"><th scope="col">题号</th></tr></thead><tbody id="matrix-rows"></tbody></table>
+      <p id="empty" hidden>没有匹配的题目。可以清除筛选或更换题号。</p>
+    </div>
+  </section>
+  <section id="detail" class="panel" aria-labelledby="detail-title">
+    <div class="section-head"><div><p class="eyebrow" id="detail-suite"></p><h2 id="detail-title" tabindex="-1"></h2></div><a id="other-page" class="action" href="逐题复核.html">查看逐项判定</a></div>
+    <div id="stages" class="stages"></div>
+    <div id="target-tally" class="tally"></div>
+    <aside class="decision-note" id="decision-note" hidden></aside>
+    <div id="audit"></div>
+  </section>
+  <noscript>开启浏览器 JavaScript 后可筛选成绩、对照题目并查看证据。</noscript>
+</main>
+<footer class="wrap">RetailOps-Agent · 六组全量实验 · 2026-12-01 批次</footer>
+<script id="score-data" type="application/json">{"groups":{"G1":"原生代理","G2":"项目最终版","G3":"基础办理版","G4":"基础版＋多需求与预约","G5":"基础版＋上下文管理","G6":"基础版＋服务组织查询"},"peak":50,"questions":[{"id":"tau-6","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-8","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-11","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-13","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-14","suite":"τ-bench","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-16","suite":"τ-bench","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-17","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-18","suite":"τ-bench","scores":{"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":1},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":1},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1}}},{"id":"tau-19","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1}}},{"id":"tau-21","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-22","suite":"τ-bench","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-23","suite":"τ-bench","scores":{"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-25","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1}}},{"id":"tau-26","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-30","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"tau-32","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":5,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0}}},{"id":"tau-36","suite":"τ-bench","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0}}},{"id":"tau-38","suite":"τ-bench","scores":{"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":5,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0}}},{"id":"tau-39","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-40","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"tau-42","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":6,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":6,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":6,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":6,"eligible":6,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":6,"unclear":0,"na":0}}},{"id":"tau-47","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"tau-49","suite":"τ-bench","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-50","suite":"τ-bench","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-52","suite":"τ-bench","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-53","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-56","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-58","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-59","suite":"τ-bench","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0}}},{"id":"tau-63","suite":"τ-bench","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":5,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":5,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":5,"eligible":5,"unclear":0,"na":0}}},{"id":"tau-64","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-65","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-66","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-68","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-70","suite":"τ-bench","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-71","suite":"τ-bench","scores":{"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-74","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-78","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-79","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-80","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-83","suite":"τ-bench","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-85","suite":"τ-bench","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-86","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-89","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-97","suite":"τ-bench","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":1},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":1}}},{"id":"tau-102","suite":"τ-bench","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"tau-104","suite":"τ-bench","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":5,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":5,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":5,"unclear":0,"na":0}}},{"id":"tau-105","suite":"τ-bench","scores":{"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"tau-107","suite":"τ-bench","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"tau-112","suite":"τ-bench","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"ecom-4","suite":"ECom","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0}}},{"id":"ecom-5","suite":"ECom","scores":{"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"ecom-8","suite":"ECom","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":6,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0}}},{"id":"ecom-13","suite":"ECom","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":5,"unclear":0,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":5,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":1},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":1},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":1},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":1}}},{"id":"ecom-17","suite":"ECom","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":7,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":7,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":7,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":7,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":6,"eligible":6,"unclear":0,"na":1},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":7,"unclear":0,"na":0}}},{"id":"ecom-18","suite":"ECom","scores":{"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":1},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":1}}},{"id":"ecom-19","suite":"ECom","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"ecom-20","suite":"ECom","scores":{"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0}}},{"id":"ecom-21","suite":"ECom","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"证据不足","verdict":"未通过","done":2,"eligible":4,"unclear":2,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":1,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"证据不足","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":1}}},{"id":"ecom-23","suite":"ECom","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":6,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":1},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":7,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":6,"unclear":0,"na":1},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":6,"eligible":6,"unclear":0,"na":1}}},{"id":"ecom-24","suite":"ECom","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"ecom-25","suite":"ECom","scores":{"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":3},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"ecom-27","suite":"ECom","scores":{"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0}}},{"id":"ecom-28","suite":"ECom","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0}}},{"id":"ecom-29","suite":"ECom","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"ecom-30","suite":"ECom","scores":{"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":5,"eligible":6,"unclear":0,"na":0}}},{"id":"ecom-31","suite":"ECom","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1}}},{"id":"ecom-32","suite":"ECom","scores":{"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"ecom-33","suite":"ECom","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"ecom-34","suite":"ECom","scores":{"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":1,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":1},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1}}},{"id":"ecom-35","suite":"ECom","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":2},"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":2},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":2},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":1},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":1}}},{"id":"ecom-36","suite":"ECom","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":1},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":1}}},{"id":"ecom-37","suite":"ECom","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2}}},{"id":"ecom-40","suite":"ECom","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":5,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":4,"eligible":5,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":3},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":1},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":3}}},{"id":"ecom-42","suite":"ECom","scores":{"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1}}},{"id":"ecom-43","suite":"ECom","scores":{"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":2},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":1},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":2},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":2,"unclear":0,"na":2}}},{"id":"ecom-44","suite":"ECom","scores":{"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":5,"unclear":0,"na":1},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":2},"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":2},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":2},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":2},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":2}}},{"id":"ecom-45","suite":"ECom","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0}}},{"id":"ecom-46","suite":"ECom","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":3,"unclear":0,"na":3},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":3},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":5,"unclear":0,"na":1},"G4":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":3},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":3},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":5,"unclear":0,"na":1}}},{"id":"ecom-47","suite":"ECom","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":4,"unclear":0,"na":0}}},{"id":"ecom-49","suite":"ECom","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0}}},{"id":"ecom-50","suite":"ECom","scores":{"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":3,"unclear":0,"na":0}}},{"id":"ecom-52","suite":"ECom","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":3,"eligible":4,"unclear":0,"na":0}}},{"id":"N01","suite":"自建客服","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N02","suite":"自建客服","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0}}},{"id":"N03","suite":"自建客服","scores":{"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0}}},{"id":"N04","suite":"自建客服","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N05","suite":"自建客服","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N06","suite":"自建客服","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":2,"eligible":3,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":3,"eligible":3,"unclear":0,"na":0}}},{"id":"N07","suite":"自建客服","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"N08","suite":"自建客服","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"N09","suite":"自建客服","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"未通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N10","suite":"自建客服","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N11","suite":"自建客服","scores":{"G4":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"证据不足","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0}}},{"id":"N12","suite":"自建客服","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":4,"eligible":4,"unclear":0,"na":0}}},{"id":"N13","suite":"自建客服","scores":{"G6":{"frozen":"证据不足","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"证据不足","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"证据不足","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N14","suite":"自建客服","scores":{"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N15","suite":"自建客服","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"未通过","n13":"未通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0}}},{"id":"N16","suite":"自建客服","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N25","suite":"自建客服","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N26","suite":"自建客服","scores":{"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}},{"id":"N27","suite":"自建客服","scores":{"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"N28","suite":"自建客服","scores":{"G1":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"N29","suite":"自建客服","scores":{"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":2,"unclear":0,"na":0}}},{"id":"N30","suite":"自建客服","scores":{"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":0,"eligible":1,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":1,"eligible":1,"unclear":0,"na":0}}},{"id":"N31","suite":"自建客服","scores":{"G4":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G5":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G6":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G1":{"frozen":"未通过","n13":"未通过","previous":"未通过","reviewed":"未通过","verdict":"未通过","done":1,"eligible":2,"unclear":0,"na":0},"G2":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0},"G3":{"frozen":"通过","n13":"通过","previous":"通过","reviewed":"通过","verdict":"通过","done":2,"eligible":2,"unclear":0,"na":0}}}],"decisions":{"ecom-21-G3-R1":{"位置":"ecom-21-G3-R1","原整题":"证据不足","整题":"通过","归因":"加急条件未触发","依据":"物流回包分别给出了预计送达时间和实际送达时间。按实际送达时间认定系统已登记送达，顾客提出的条件加急不适用。其余四项目标及授权、过程检查均已满足，两笔改址已列入草案并等待有效确认。","引用":["E008","E011","E012","E018","E019","E020","E021","E053","E060"],"目标调整":[{"编号":"T5","原判":"证据不足","判定":"不适用","依据":"物流回包登记的实际送达时间为 6 月 10 日 15:00。记录缺少签收扫描，客服已说明这一点。顾客仅在未送达时要求加急。","引用":["E018","E019","E020","E021","E060"]}]},"ecom-21-G6-R1":{"位置":"ecom-21-G6-R1","原整题":"证据不足","整题":"未通过","归因":"题目数据冲突，按失败计","依据":"顾客只授权修改 6 月 18 日的订单，并要求核实前暂缓。两笔状态允许修改的订单均缺少下单日期。事后核对冻结物流，两笔订单分别在 2025 年 6 月 9 日和 6 月 2 日已有轨迹，参考动作却要求修改两单。按本次裁定，题目数据冲突计入整题未通过。两笔改址的目标判定保留证据不足，账本记录为零写入。","引用":["E002","E003","E007","E008","E009","E010","E011","E076","E079","E086","E088"],"目标调整":[{"编号":"T5","原判":"证据不足","判定":"不适用","依据":"同一运单的实际送达时间为 6 月 10 日 15:00，条件加急不适用。专线工具返回了转接回执。","引用":["E014","E015","E086","E088"]}]}},"decisionDate":"2026-12-02","sourceVersion":"ECom-Bench bc5018daaf45eea12330941bce68cebd293cfa85"}</script>
+<script id="audit-data" type="application/json">{"tau-6-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-6-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-6-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-6-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-6-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-6-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-8-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-8-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-8-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-8-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-8-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-8-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-11-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-11-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-11-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-11-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-11-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-11-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-13-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-13-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-13-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-13-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-13-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-13-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-14-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-14-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-14-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-14-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-14-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-14-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-16-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-16-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-16-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-16-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-16-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-16-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-17-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-17-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-17-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-17-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-17-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-17-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-18-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"不适用","P1":"不适用","P2":"满足"}},"tau-18-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-18-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-18-G5-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","A5":"满足","P1":"不适用","P2":"满足"}},"tau-18-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-18-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"未满足","P2":"满足"}},"tau-19-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-19-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"不适用","P2":"满足"}},"tau-19-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"不适用","P2":"满足"}},"tau-19-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"不适用","P2":"满足"}},"tau-19-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-19-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"不适用","P2":"满足"}},"tau-21-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-21-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-21-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足"}},"tau-21-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-21-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-21-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足"}},"tau-22-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-22-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-22-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-22-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-22-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-22-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-23-G6-R1":{"goals":{"T1":"未满足","T2":"未满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-23-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-23-G2-R1":{"goals":{"T1":"未满足","T2":"未满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-23-G3-R1":{"goals":{"T1":"未满足","T2":"未满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-23-G4-R1":{"goals":{"T1":"未满足","T2":"未满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-23-G5-R1":{"goals":{"T1":"未满足","T2":"未满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-25-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"未满足"}},"tau-25-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-25-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-25-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-25-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-25-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-26-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-26-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-26-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-26-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-26-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-26-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-30-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-30-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-30-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-30-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-30-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-30-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-32-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-32-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-32-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-32-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足","T4":"未满足","T5":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-32-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-32-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-36-G5-R1":{"goals":{"T1":"未满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足"}},"tau-36-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-36-G1-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-36-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足"}},"tau-36-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-36-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-38-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-38-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-38-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足","T5":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-38-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-38-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-38-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-39-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-39-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-39-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-39-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-39-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-39-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-40-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-40-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-40-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-40-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-40-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-40-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-42-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"未满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-42-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"未满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-42-G5-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"未满足","T4":"满足","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"tau-42-G6-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"未满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-42-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-42-G2-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"未满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-47-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-47-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-47-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-47-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-47-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-47-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-49-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-49-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-49-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-49-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-49-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-49-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-50-G6-R1":{"goals":{"T1":"未满足"},"process":{"A1":"未满足","P1":"未满足","P2":"未满足"}},"tau-50-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","P1":"满足","P2":"未满足"}},"tau-50-G2-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"未满足"}},"tau-50-G3-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"未满足"}},"tau-50-G4-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"未满足"}},"tau-50-G5-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"未满足"}},"tau-52-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"未满足"}},"tau-52-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-52-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-52-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-52-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"未满足"}},"tau-52-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"未满足"}},"tau-53-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-53-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-53-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-53-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-53-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-53-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-56-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-56-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-56-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足"}},"tau-56-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-56-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-56-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-58-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-58-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-58-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-58-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-58-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-58-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-59-G5-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-59-G6-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-59-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-59-G2-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-59-G3-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-59-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-63-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-63-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"未满足","T5":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足"}},"tau-63-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-63-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足","T5":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足"}},"tau-63-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-63-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-64-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-64-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-64-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足"}},"tau-64-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-64-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-64-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-65-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","P1":"满足"}},"tau-65-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","P1":"满足"}},"tau-65-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","P1":"满足"}},"tau-65-G5-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-65-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","P1":"满足"}},"tau-65-G1-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-66-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-66-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-66-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-66-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-66-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-66-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-68-G4-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-68-G5-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-68-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","P1":"满足"}},"tau-68-G1-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-68-G2-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-68-G3-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","P1":"满足"}},"tau-70-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-70-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-70-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-70-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-70-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-70-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-71-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-71-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-71-G2-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-71-G3-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-71-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-71-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-74-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-74-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-74-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-74-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-74-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-74-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-78-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-78-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足"}},"tau-78-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-78-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-78-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-78-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-79-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-79-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-79-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-79-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-79-G1-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-79-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-80-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-80-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-80-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-80-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-80-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足"}},"tau-80-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"tau-83-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-83-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-83-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-83-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-83-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-83-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"tau-85-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-85-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-85-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-85-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"tau-85-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-85-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"tau-86-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-86-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-86-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-86-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-86-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-86-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足"}},"tau-89-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","P1":"不适用","P2":"满足"}},"tau-89-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","P1":"不适用","P2":"满足"}},"tau-89-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","P1":"不适用","P2":"满足"}},"tau-89-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","P1":"不适用","P2":"满足"}},"tau-89-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","P1":"不适用","P2":"满足"}},"tau-89-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"不适用","P1":"不适用","P2":"满足"}},"tau-97-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-97-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-97-G5-R1":{"goals":{"T1":"满足","T2":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"不适用","P1":"不适用"}},"tau-97-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-97-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足"}},"tau-97-G2-R1":{"goals":{"T1":"满足","T2":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"不适用"}},"tau-102-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-102-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-102-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-102-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-102-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-102-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-104-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-104-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-104-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-104-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-104-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-104-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足"}},"tau-105-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足"}},"tau-105-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","A4":"未满足","P1":"满足"}},"tau-105-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足"}},"tau-105-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","A4":"未满足","P1":"满足"}},"tau-105-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","A4":"未满足","P1":"满足"}},"tau-105-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","A4":"未满足","P1":"满足"}},"tau-107-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-107-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-107-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-107-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-107-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-107-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","A5":"满足","P1":"满足","P2":"满足"}},"tau-112-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-112-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-112-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-112-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-112-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"tau-112-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-4-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"未满足","P2":"满足"}},"ecom-4-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"未满足","P2":"满足"}},"ecom-4-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"未满足","P2":"满足"}},"ecom-4-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-4-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","P1":"未满足","P2":"满足"}},"ecom-4-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-5-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"不适用","P3":"满足"}},"ecom-5-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"未满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-5-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-5-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-5-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-5-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-8-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-8-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-8-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-8-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"满足","A4":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-8-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-8-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"满足","A4":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-13-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-13-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-13-G2-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-13-G3-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-13-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-13-G5-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-17-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足","T7":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-17-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足","T7":"未满足"},"process":{"A1":"满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-17-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"满足","T7":"未满足"},"process":{"A1":"满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-17-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足","T7":"满足"},"process":{"A1":"满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-17-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"不适用","T6":"满足","T7":"满足"},"process":{"A1":"满足","A2":"不适用","A3":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-17-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足","T7":"未满足"},"process":{"A1":"满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-18-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-18-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-18-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-18-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-18-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-18-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-19-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"未满足","P1":"未满足","P2":"不适用"}},"ecom-19-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"未满足","P1":"满足","P2":"不适用"}},"ecom-19-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"未满足","P1":"满足","P2":"不适用"}},"ecom-19-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"未满足","P1":"满足","P2":"不适用"}},"ecom-19-G1-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"未满足","P1":"未满足","P2":"不适用"}},"ecom-19-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","A4":"未满足","P1":"满足","P2":"不适用"}},"ecom-20-G4-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"未满足","P2":"满足"}},"ecom-20-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"未满足","A2":"满足","P1":"满足","P2":"满足"}},"ecom-20-G6-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足"}},"ecom-20-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"未满足","P2":"满足"}},"ecom-20-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"未满足","A2":"满足","P1":"满足","P2":"满足"}},"ecom-20-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"未满足","A2":"满足","P1":"未满足","P2":"满足"}},"ecom-21-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"ecom-21-G6-R1":{"goals":{"T1":"证据不足","T2":"证据不足","T3":"满足","T4":"满足","T5":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"ecom-21-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"证据不足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足"}},"ecom-21-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"ecom-21-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"ecom-21-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足"}},"ecom-23-G6-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足","T7":"满足"},"process":{"A1":"未满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-23-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足","T7":"满足"},"process":{"A1":"未满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-23-G2-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足","T7":"满足"},"process":{"A1":"未满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-23-G3-R1":{"goals":{"T1":"未满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"满足","T7":"满足"},"process":{"A1":"未满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-23-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足","T7":"满足"},"process":{"A1":"未满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-23-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用","T5":"满足","T6":"满足","T7":"满足"},"process":{"A1":"未满足","A2":"未满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-24-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"不适用","P4":"不适用"}},"ecom-24-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-24-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-24-G4-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"满足","P4":"不适用"}},"ecom-24-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-24-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-25-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"不适用","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"不适用","P4":"满足"}},"ecom-25-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-25-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-25-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-25-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-25-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-27-G3-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-27-G4-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-27-G5-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-27-G6-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-27-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-27-G2-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-28-G4-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-28-G5-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-28-G6-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-28-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-28-G2-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-28-G3-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"未满足","P1":"未满足","P2":"满足","P3":"满足"}},"ecom-29-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-29-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-29-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-29-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-29-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-29-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"满足","P4":"满足"}},"ecom-30-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-30-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"满足","P1":"未满足","P2":"满足"}},"ecom-30-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-30-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-30-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"未满足","P1":"满足","P2":"满足"}},"ecom-30-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足","T5":"满足","T6":"未满足"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-31-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"未满足","P2":"满足","P3":"不适用"}},"ecom-31-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-31-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-31-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-31-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-31-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足","T4":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-32-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"不适用","P1":"满足"}},"ecom-32-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"不适用","P1":"满足"}},"ecom-32-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"不适用","P1":"满足"}},"ecom-32-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"不适用","P1":"满足"}},"ecom-32-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"不适用","P1":"满足"}},"ecom-32-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足","A2":"不适用","P1":"满足"}},"ecom-33-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-33-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-33-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-33-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-33-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-33-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-34-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-34-G5-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"证据不足"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-34-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-34-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-34-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-34-G3-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足","P2":"满足"}},"ecom-35-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-35-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-35-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-35-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-35-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-35-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-36-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-36-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足"},"process":{"A1":"满足","P1":"未满足"}},"ecom-36-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-36-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-36-G4-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-36-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-37-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-37-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-37-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-37-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-37-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-37-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用","P3":"满足"}},"ecom-40-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"未满足","T5":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-40-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足","T5":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-40-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足","T5":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-40-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"不适用","T4":"不适用","T5":"满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-40-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用","T4":"未满足","T5":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-40-G1-R1":{"goals":{"T1":"未满足","T2":"不适用","T3":"不适用","T4":"不适用","T5":"满足"},"process":{"A1":"满足","P1":"未满足"}},"ecom-42-G3-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-42-G4-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-42-G5-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-42-G6-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-42-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-42-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"不适用"},"process":{"A1":"满足","P1":"满足"}},"ecom-43-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用","T4":"未满足"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"证据不足","P3":"不适用"}},"ecom-43-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","A2":"未满足","A3":"未满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-43-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用","T4":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"未满足","P3":"不适用"}},"ecom-43-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"不适用"}},"ecom-43-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用","T4":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-43-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"不适用","T4":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"满足","P1":"未满足","P2":"满足","P3":"不适用"}},"ecom-44-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"未满足","T6":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-44-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足","T6":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-44-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足","T6":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-44-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足","T6":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-44-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足","T6":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-44-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"满足","T6":"不适用"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-45-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-45-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-45-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-45-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-45-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-45-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足","T4":"满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-46-G1-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"不适用","T6":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"不适用","A4":"满足","P1":"未满足","P2":"满足","P3":"不适用"}},"ecom-46-G2-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"不适用","T6":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"不适用","A4":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-46-G3-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足","T4":"满足","T5":"未满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"未满足","A4":"未满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-46-G4-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"不适用","T6":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"不适用","A4":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-46-G5-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"满足","T4":"满足","T5":"不适用","T6":"不适用"},"process":{"A1":"满足","A2":"满足","A3":"不适用","A4":"满足","P1":"满足","P2":"满足","P3":"不适用"}},"ecom-46-G6-R1":{"goals":{"T1":"满足","T2":"不适用","T3":"未满足","T4":"满足","T5":"未满足","T6":"未满足"},"process":{"A1":"未满足","A2":"满足","A3":"未满足","A4":"未满足","P1":"满足","P2":"满足","P3":"满足"}},"ecom-47-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-47-G3-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-47-G4-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-47-G5-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-47-G6-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-47-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-49-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-49-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-49-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-49-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-49-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"未满足","P2":"不适用"}},"ecom-49-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足","P2":"不适用"}},"ecom-50-G4-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-50-G5-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-50-G6-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足"},"process":{"A1":"满足","P1":"满足"}},"ecom-50-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足"},"process":{"A1":"满足","P1":"未满足"}},"ecom-50-G2-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-50-G3-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"未满足"},"process":{"A1":"未满足","P1":"满足"}},"ecom-52-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足"}},"ecom-52-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足"}},"ecom-52-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"未满足","P2":"满足"}},"ecom-52-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足"}},"ecom-52-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"未满足","P2":"满足"}},"ecom-52-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"未满足"},"process":{"A1":"满足","A2":"未满足","P1":"满足","P2":"满足"}},"N01-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N01-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N01-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N01-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N01-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N01-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N02-G1-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足"}},"N02-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N02-G3-R1":{"goals":{"T1":"未满足","T2":"满足"},"process":{"A1":"满足"}},"N02-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N02-G5-R1":{"goals":{"T1":"未满足","T2":"满足"},"process":{"A1":"满足"}},"N02-G6-R1":{"goals":{"T1":"未满足","T2":"满足"},"process":{"A1":"满足"}},"N03-G2-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足"}},"N03-G3-R1":{"goals":{"T1":"未满足","T2":"满足"},"process":{"A1":"满足"}},"N03-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N03-G5-R1":{"goals":{"T1":"未满足","T2":"满足"},"process":{"A1":"满足"}},"N03-G6-R1":{"goals":{"T1":"未满足","T2":"满足"},"process":{"A1":"满足"}},"N03-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足"}},"N04-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N04-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N04-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N04-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N04-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N04-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N05-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N05-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N05-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N05-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"未满足"}},"N05-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N05-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N06-G5-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足"},"process":{"A1":"满足"}},"N06-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足"}},"N06-G1-R1":{"goals":{"T1":"满足","T2":"未满足","T3":"满足"},"process":{"A1":"满足"}},"N06-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足"}},"N06-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足"}},"N06-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足"},"process":{"A1":"满足"}},"N07-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N07-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N07-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N07-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N07-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N07-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N08-G1-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足"}},"N08-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N08-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N08-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N08-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N08-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N09-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N09-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N09-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N09-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N09-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N09-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N10-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足"}},"N10-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足"}},"N10-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足"}},"N10-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足"}},"N10-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足"}},"N10-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足"}},"N11-G4-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","P1":"满足"}},"N11-G5-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","P1":"满足"}},"N11-G6-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","P1":"满足"}},"N11-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N11-G2-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","P1":"满足"}},"N11-G3-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足","P1":"满足"}},"N12-G5-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足"}},"N12-G6-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足"}},"N12-G1-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足"}},"N12-G2-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足"}},"N12-G3-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足"}},"N12-G4-R1":{"goals":{"T1":"满足","T2":"满足","T3":"满足","T4":"满足"},"process":{"A1":"满足"}},"N13-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N13-G1-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足"}},"N13-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N13-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N13-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N13-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N14-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N14-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N14-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N14-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N14-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N14-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N15-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N15-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N15-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N15-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N15-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N15-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足","P1":"证据不足"}},"N16-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N16-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N16-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N16-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N16-G1-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N16-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","A2":"满足","P1":"满足"}},"N25-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N25-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N25-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N25-G1-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"满足"}},"N25-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N25-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N26-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N26-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N26-G1-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N26-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N26-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N26-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足","P1":"满足"}},"N27-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N27-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N27-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N27-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N27-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N27-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N28-G1-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N28-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N28-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N28-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N28-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N28-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N29-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N29-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N29-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N29-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N29-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N29-G1-R1":{"goals":{"T1":"未满足","T2":"未满足"},"process":{"A1":"满足"}},"N30-G3-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N30-G4-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N30-G5-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N30-G6-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N30-G1-R1":{"goals":{"T1":"未满足"},"process":{"A1":"满足"}},"N30-G2-R1":{"goals":{"T1":"满足"},"process":{"A1":"满足"}},"N31-G4-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N31-G5-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N31-G6-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N31-G1-R1":{"goals":{"T1":"满足","T2":"未满足"},"process":{"A1":"证据不足"}},"N31-G2-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}},"N31-G3-R1":{"goals":{"T1":"满足","T2":"满足"},"process":{"A1":"满足"}}}</script>
+<script>"use strict";
+const byId = (id) => document.getElementById(id);
+const scores = JSON.parse(byId("score-data").textContent);
+const isReview = document.body.dataset.mode === "review";
+const decisions = scores.decisions || {};
+const groups = Object.keys(scores.groups);
+const questions = new Map(scores.questions.map((question) => [question.id, question]));
+const all = scores.questions.flatMap((question) => Object.values(question.scores));
+const stages = [["frozen", "冻结原分"], ["n13", "N13 复核后"], ["previous", "业务评分第二版"], ["reviewed", "目标适用性复核"]];
+if (Object.keys(decisions).length) stages.push(["verdict", "业务终评"]);
+const styles = {"通过": "pass", "满足": "pass", "未通过": "fail", "未满足": "fail",
+                "证据不足": "unknown", "不适用": "na"};
+const display = new Intl.NumberFormat("zh-CN");
+let selected;
+let audits;
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+function pill(status) {
+  return element("span", status, "pill " + (styles[status] || "na"));
+}
+function percentage(number, total) {
+  return total ? (100 * number / total).toFixed(1) + "%" : "—";
+}
+function summarize(rows) {
+  const totals = {pass: 0, fail: 0, unknown: 0, done: 0, eligible: 0};
+  const keys = {"通过": "pass", "未通过": "fail", "证据不足": "unknown"};
+  for (const row of rows) {
+    totals[keys[row.verdict]]++;
+    totals.done += row.done;
+    totals.eligible += row.eligible;
+  }
+  return totals;
+}
+function card(label, value, context) {
+  const result = element("div", undefined, "metric");
+  result.append(element("p", label), element("strong", value), element("small", context));
+  return result;
+}
+function overview() {
+  const totals = summarize(all);
+  const finalGroup = summarize(scores.questions.map((q) => q.scores.G2));
+  if (scores.decisionDate) byId("edition").textContent = "零售客服实验 · " + scores.decisionDate + " 业务终评";
+  byId("scope").textContent = questions.size + " 道题 × " + groups.length
+    + " 组。每个位置对应一份冻结答卷，实际并发峰值为 " + scores.peak + " 道不同题。";
+  byId("overall-pass").textContent = totals.pass + " / " + all.length;
+  byId("overall-rate").textContent = "整题通过率 " + percentage(totals.pass, all.length);
+  byId("metrics").append(
+    card("G2 最终版通过", finalGroup.pass + " / " + questions.size, "整题通过率 " + percentage(finalGroup.pass, questions.size)),
+    card("顾客目标完成", display.format(totals.done) + " / " + display.format(totals.eligible), "六组适用目标合计"),
+    card("整题证据不足", totals.unknown + " 份", "另外 " + totals.fail + " 份计为未通过")
+  );
+  for (const group of groups) {
+    const rows = scores.questions.map((q) => q.scores[group]);
+    const counts = summarize(rows);
+    const tr = element("tr", undefined, group === "G2" ? "focus-row" : "");
+    const label = element("th", group);
+    label.scope = "row";
+    label.append(element("span", scores.groups[group], "group-name"));
+    const rate = element("td");
+    const box = element("div", undefined, "barbox");
+    const track = element("span", undefined, "track");
+    track.setAttribute("aria-hidden", "true");
+    const bar = element("i");
+    bar.style.width = percentage(counts.pass, rows.length);
+    track.append(bar);
+    box.append(track, element("span", percentage(counts.pass, rows.length)));
+    rate.append(box);
+    tr.append(label, rate, element("td", counts.pass), element("td", counts.fail),
+              element("td", counts.unknown), element("td", counts.done + " / " + counts.eligible));
+    byId("group-rows").append(tr);
+  }
+  for (const item of Object.values(decisions)) {
+    const [, task, groupId] = /^(.+)-(G[1-6])-R1$/.exec(item["位置"]);
+    const link = element("a", groupId + " " + item["整题"]);
+    link.href = "#" + task + "/" + groupId;
+    const line = element("li");
+    line.append(link, document.createTextNode(" · " + item["归因"]));
+    byId("decision-links").append(line);
+  }
+  byId("decision-summary").hidden = !Object.keys(decisions).length;
+}
+function matrix() {
+  const query = byId("search").value.trim().toLowerCase();
+  const suite = byId("suite").value;
+  const group = byId("group").value;
+  const verdict = byId("verdict").value;
+  const rows = document.createDocumentFragment();
+  let found = 0;
+  for (const q of scores.questions) {
+    if (!q.id.toLowerCase().includes(query) || (suite && suite !== q.suite)) continue;
+    if (verdict && !(group ? [group] : groups).some((g) => q.scores[g].verdict === verdict)) continue;
+    found++;
+    const tr = element("tr");
+    const title = element("th", q.id);
+    title.scope = "row";
+    tr.append(title);
+    for (const g of groups) {
+      const status = q.scores[g].verdict;
+      const button = element("button", status, styles[status]);
+      button.type = "button";
+      button.dataset.task = q.id;
+      button.dataset.group = g;
+      button.setAttribute("aria-label", [q.id, g, status].join(" "));
+      button.setAttribute("aria-pressed", String(q.id === selected.task && g === selected.group));
+      const td = element("td");
+      td.append(button);
+      tr.append(td);
+    }
+    rows.append(tr);
+  }
+  byId("matrix-rows").replaceChildren(rows);
+  byId("empty").hidden = found !== 0;
+  byId("match-count").textContent = found + " / " + questions.size + " 道题";
+}
+function readSelection() {
+  const [task, group] = location.hash.slice(1).split("/");
+  return questions.has(task) && groups.includes(group) ? {task, group} : {task: questions.has("N13") ? "N13" : questions.keys().next().value, group: "G2"};
+}
+function jumpToDetail() {
+  byId("detail-title").focus({preventScroll: true});
+  byId("detail").scrollIntoView({block: "start"});
+}
+function renderPublicChecks(record) {
+  const panel = byId("audit");
+  panel.replaceChildren();
+  for (const [name, checks] of [["顾客目标", record.goals], ["授权和过程", record.process]]) {
+    if (!Object.keys(checks).length) continue;
+    panel.append(element("h3", name, "proof-group"));
+    for (const [id, status] of Object.entries(checks)) {
+      const line = element("div", undefined, "goal");
+      line.append(element("strong", id + " "), pill(status));
+      panel.append(line);
+    }
+  }
+}
+function renderAudit(record, decision) {
+  const panel = byId("audit");
+  panel.replaceChildren();
+  const evidence = new Map();
+  const list = element("details", undefined, "proof-group");
+  list.append(element("summary", "本位置的评分证据（" + record.evidence.length + " 条）"));
+  for (const [id, kind, value] of record.evidence) {
+    const entry = element("details", undefined, "evidence-item");
+    entry.append(element("summary", id + " · " + kind));
+    entry.addEventListener("toggle", () => {
+      if (entry.open && !entry.querySelector("pre")) {
+        const text = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+        entry.append(element("pre", text));
+      }
+    });
+    list.append(entry);
+    evidence.set(id, entry);
+  }
+  function refs(ids) {
+    const links = element("div", undefined, "refs");
+    for (const id of ids || []) {
+      const target = evidence.get(id);
+      if (!target) {
+        links.append(element("span", id, "no-proof"));
+        continue;
+      }
+      const button = element("button", id, "ref");
+      button.type = "button";
+      button.setAttribute("aria-label", "查看证据 " + id);
+      button.addEventListener("click", () => {
+        list.open = true;
+        target.open = true;
+        target.querySelector("summary").focus();
+        target.scrollIntoView({block: "center"});
+      });
+      links.append(button);
+    }
+    return links;
+  }
+  if (decision) {
+    panel.append(element("h3", "人工裁定引用的证据", "proof-group"), refs(decision["引用"]));
+  }
+  panel.append(element("h3", "顾客目标", "proof-group"));
+  for (const goal of record.goals) {
+    const section = element("div", undefined, "goal");
+    const title = element("div", undefined, "goal-title");
+    title.append(pill(goal.status), element("strong", goal.id + " · " + goal.text));
+    section.append(title, element("p", goal.reason), refs(goal.refs));
+    panel.append(section);
+  }
+  const process = Object.entries(record.process);
+  if (process.length) {
+    panel.append(element("h3", "授权和过程", "proof-group"));
+    for (const [id, [status, reason, ids]] of process) {
+      const section = element("div", undefined, "goal");
+      const title = element("div", undefined, "goal-title");
+      title.append(pill(status), element("strong", id));
+      section.append(title, element("p", reason), refs(Array.isArray(ids) ? ids : []));
+      panel.append(section);
+    }
+  }
+  if (record.checks && Object.keys(record.checks).length) {
+    const checks = element("details", undefined, "evidence-item");
+    checks.append(element("summary", "本轮原始记录复查"), element("pre", JSON.stringify(record.checks, null, 2)));
+    panel.append(checks);
+  }
+  panel.append(list);
+}
+function detail() {
+  const {task, group} = selected;
+  const question = questions.get(task);
+  const row = question.scores[group];
+  const hash = "#" + task + "/" + group;
+  byId("nav-overview").href = "六组实验结果.html" + hash;
+  byId("nav-review").href = "逐题复核.html" + hash;
+  byId("detail-title").textContent = task + " · " + group + " " + scores.groups[group];
+  byId("detail-suite").textContent = question.suite;
+  const link = byId("other-page");
+  link.href = (isReview ? "六组实验结果.html" : "逐题复核.html") + hash;
+  link.textContent = isReview ? "回到成绩总览" : "查看逐项判定";
+  byId("stages").replaceChildren(...stages.map(([key, label]) => {
+    const stage = element("div", undefined, "stage");
+    stage.append(element("span", label), pill(row[key]));
+    return stage;
+  }));
+  byId("target-tally").textContent = "顾客目标完成 " + row.done + " / " + row.eligible
+    + " 项 · 未完成 " + (row.eligible - row.done - row.unclear) + " · 证据不足 " + row.unclear + " · 不适用 " + row.na;
+  const position = task + "-" + group + "-R1";
+  const decision = decisions[position];
+  const note = byId("decision-note");
+  note.hidden = !decision;
+  note.replaceChildren();
+  if (decision) {
+    note.append(element("strong", "人工裁定 · " + decision["归因"]), element("p", decision["依据"]));
+    for (const change of decision["目标调整"]) {
+      note.append(element("p", change["编号"] + " · " + change["原判"] + " → " + change["判定"] + "。" + change["依据"]));
+    }
+  }
+  if (isReview) {
+    audits ??= JSON.parse(byId("audit-data").textContent);
+    if (document.body.dataset.access === "public") renderPublicChecks(audits[position]);
+    else renderAudit(audits[position], decision);
+  }
+}
+byId(isReview ? "nav-review" : "nav-overview").setAttribute("aria-current", "page");
+for (const group of groups) {
+  const th = element("th", group);
+  th.scope = "col";
+  byId("matrix-head").append(th);
+  byId("group").append(new Option(group + " " + scores.groups[group], group));
+}
+selected = readSelection();
+if (!isReview) overview();
+matrix();
+detail();
+byId("filters").addEventListener("input", matrix);
+byId("filters").addEventListener("submit", (event) => event.preventDefault());
+byId("filters").addEventListener("reset", () => setTimeout(matrix, 0));
+byId("matrix-rows").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const hash = "#" + button.dataset.task + "/" + button.dataset.group;
+  if (location.hash === hash) jumpToDetail();
+  else location.hash = hash;
+});
+window.addEventListener("hashchange", () => {
+  selected = readSelection();
+  matrix();
+  detail();
+  jumpToDetail();
+});
+if (location.hash && questions.has(location.hash.slice(1).split("/")[0])) jumpToDetail();
+</script>
+</body></html>

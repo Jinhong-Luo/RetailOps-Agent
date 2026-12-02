@@ -2,10 +2,12 @@
 const byId = (id) => document.getElementById(id);
 const scores = JSON.parse(byId("score-data").textContent);
 const isReview = document.body.dataset.mode === "review";
+const decisions = scores.decisions || {};
 const groups = Object.keys(scores.groups);
 const questions = new Map(scores.questions.map((question) => [question.id, question]));
 const all = scores.questions.flatMap((question) => Object.values(question.scores));
-const stages = [["frozen", "冻结原分"], ["n13", "N13 复核后"], ["previous", "业务评分第二版"], ["verdict", "最新业务复核"]];
+const stages = [["frozen", "冻结原分"], ["n13", "N13 复核后"], ["previous", "业务评分第二版"], ["reviewed", "目标适用性复核"]];
+if (Object.keys(decisions).length) stages.push(["verdict", "业务终评"]);
 const styles = {"通过": "pass", "满足": "pass", "未通过": "fail", "未满足": "fail",
                 "证据不足": "unknown", "不适用": "na"};
 const display = new Intl.NumberFormat("zh-CN");
@@ -42,6 +44,7 @@ function card(label, value, context) {
 function overview() {
   const totals = summarize(all);
   const finalGroup = summarize(scores.questions.map((q) => q.scores.G2));
+  if (scores.decisionDate) byId("edition").textContent = "零售客服实验 · " + scores.decisionDate + " 业务终评";
   byId("scope").textContent = questions.size + " 道题 × " + groups.length
     + " 组。每个位置对应一份冻结答卷，实际并发峰值为 " + scores.peak + " 道不同题。";
   byId("overall-pass").textContent = totals.pass + " / " + all.length;
@@ -49,7 +52,7 @@ function overview() {
   byId("metrics").append(
     card("G2 最终版通过", finalGroup.pass + " / " + questions.size, "整题通过率 " + percentage(finalGroup.pass, questions.size)),
     card("顾客目标完成", display.format(totals.done) + " / " + display.format(totals.eligible), "六组适用目标合计"),
-    card("整题证据不足", totals.unknown + " 份", "另外 " + totals.fail + " 份明确未通过")
+    card("整题证据不足", totals.unknown + " 份", "另外 " + totals.fail + " 份计为未通过")
   );
   for (const group of groups) {
     const rows = scores.questions.map((q) => q.scores[group]);
@@ -71,6 +74,15 @@ function overview() {
               element("td", counts.unknown), element("td", counts.done + " / " + counts.eligible));
     byId("group-rows").append(tr);
   }
+  for (const item of Object.values(decisions)) {
+    const [, task, groupId] = /^(.+)-(G[1-6])-R1$/.exec(item["位置"]);
+    const link = element("a", groupId + " " + item["整题"]);
+    link.href = "#" + task + "/" + groupId;
+    const line = element("li");
+    line.append(link, document.createTextNode(" · " + item["归因"]));
+    byId("decision-links").append(line);
+  }
+  byId("decision-summary").hidden = !Object.keys(decisions).length;
 }
 function matrix() {
   const query = byId("search").value.trim().toLowerCase();
@@ -113,7 +125,20 @@ function jumpToDetail() {
   byId("detail-title").focus({preventScroll: true});
   byId("detail").scrollIntoView({block: "start"});
 }
-function renderAudit(record) {
+function renderPublicChecks(record) {
+  const panel = byId("audit");
+  panel.replaceChildren();
+  for (const [name, checks] of [["顾客目标", record.goals], ["授权和过程", record.process]]) {
+    if (!Object.keys(checks).length) continue;
+    panel.append(element("h3", name, "proof-group"));
+    for (const [id, status] of Object.entries(checks)) {
+      const line = element("div", undefined, "goal");
+      line.append(element("strong", id + " "), pill(status));
+      panel.append(line);
+    }
+  }
+}
+function renderAudit(record, decision) {
   const panel = byId("audit");
   panel.replaceChildren();
   const evidence = new Map();
@@ -152,6 +177,9 @@ function renderAudit(record) {
     }
     return links;
   }
+  if (decision) {
+    panel.append(element("h3", "人工裁定引用的证据", "proof-group"), refs(decision["引用"]));
+  }
   panel.append(element("h3", "顾客目标", "proof-group"));
   for (const goal of record.goals) {
     const section = element("div", undefined, "goal");
@@ -189,7 +217,7 @@ function detail() {
   byId("detail-suite").textContent = question.suite;
   const link = byId("other-page");
   link.href = (isReview ? "六组实验结果.html" : "逐题复核.html") + hash;
-  link.textContent = isReview ? "回到成绩总览" : "查看这份答卷的证据";
+  link.textContent = isReview ? "回到成绩总览" : "查看逐项判定";
   byId("stages").replaceChildren(...stages.map(([key, label]) => {
     const stage = element("div", undefined, "stage");
     stage.append(element("span", label), pill(row[key]));
@@ -197,9 +225,21 @@ function detail() {
   }));
   byId("target-tally").textContent = "顾客目标完成 " + row.done + " / " + row.eligible
     + " 项 · 未完成 " + (row.eligible - row.done - row.unclear) + " · 证据不足 " + row.unclear + " · 不适用 " + row.na;
+  const position = task + "-" + group + "-R1";
+  const decision = decisions[position];
+  const note = byId("decision-note");
+  note.hidden = !decision;
+  note.replaceChildren();
+  if (decision) {
+    note.append(element("strong", "人工裁定 · " + decision["归因"]), element("p", decision["依据"]));
+    for (const change of decision["目标调整"]) {
+      note.append(element("p", change["编号"] + " · " + change["原判"] + " → " + change["判定"] + "。" + change["依据"]));
+    }
+  }
   if (isReview) {
     audits ??= JSON.parse(byId("audit-data").textContent);
-    renderAudit(audits[task + "-" + group + "-R1"]);
+    if (document.body.dataset.access === "public") renderPublicChecks(audits[position]);
+    else renderAudit(audits[position], decision);
   }
 }
 byId(isReview ? "nav-review" : "nav-overview").setAttribute("aria-current", "page");
