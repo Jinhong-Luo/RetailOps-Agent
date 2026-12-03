@@ -178,6 +178,122 @@ function matrixPill(val) {
   return esc(val);
 }
 
+function memoryExperiment() {
+  const v = M.increment;
+  if (!v) return "";
+  const cfgNote = {
+    G3: "基础版（Context A 全历史）",
+    G5b: "G3 + Context C（关闭编号回补）",
+    G5: "G3 + Context C（开启编号回补）",
+    G2: "项目最终版（无跨会话记忆）",
+    G7p: "G2 + 被动经验目录",
+    G7: "G2 + 规则触发主动短卡片"
+  };
+  const scoreRows = v.业务.map(([cfg, total, nonConf, tau, ecom, custom]) => {
+    const rate = (100 * total) / 106;
+    return {
+      focus: cfg === "G2" || cfg === "G5",
+      cells: [
+        mono(cfg) + ` <small class="note">${esc(cfgNote[cfg] || "")}</small>`,
+        `<div class="ro-bar-wrap"><div class="ro-bar-track"><i class="ro-bar-fill" style="width:${rate.toFixed(1)}%"></i></div><span class="mono">${total}/106 (${rate.toFixed(1)}%)</span></div>`,
+        mono(`${nonConf}/87`),
+        mono(`${tau}/50`),
+        mono(`${ecom}/33`),
+        mono(`${custom}/23`)
+      ]
+    };
+  });
+
+  const rp = v.回补配对 || { 净增: 5, 救回: 10, 退步: 5, 触发回补题数: 56, 救回中触发回补: 9, 典型长前缀: ["N07", "N27"] };
+  const turnRows = v.回补分层.map(([bucket, c3, c5b, c5]) => [
+    mono(bucket + " 轮"),
+    mono(c3),
+    mono(c5b),
+    pill(c5, bucket === "≥7" ? "pass" : "na")
+  ]);
+  const costRows = (v.回补成本 || []).map(([name, reqAll, inAll, reqLong, inLong, passLong]) => {
+    const maxIn = 13432430;
+    const isGood = name.startsWith("G5 ");
+    const barCls = isGood ? "role-service" : "role-model";
+    return {
+      focus: isGood,
+      cells: [
+        esc(name),
+        mono(fmt(reqAll)),
+        `${mono(fmt(inAll))}<div class="track"><i class="${barCls}" style="width:${((100 * inAll) / maxIn).toFixed(1)}%"></i></div>`,
+        mono(`${fmt(reqLong)} 次 / ${fmt(inLong)}`),
+        pill(passLong, isGood ? "pass" : "na")
+      ]
+    };
+  });
+
+  const [, g7pExp, g7Exp] = v.经验;
+  const expMax = Math.max(g7pExp[5], 1);
+  const expRows = v.经验.map(([cfg, deliv, trig, opened, inTok, expTok]) => ({
+    focus: cfg === "G7",
+    cells: [
+      mono(cfg),
+      mono(`${deliv}/106`),
+      pill(`${trig} 题`, trig > 0 ? "service" : "na"),
+      pill(`${opened} 题`, opened > 0 ? "warn" : "na"),
+      mono(fmt(inTok)),
+      cfg === "G2"
+        ? mono("0")
+        : `${mono(fmt(expTok))} ${cfg === "G7" ? pill("−98.2%", "service") : pill("目录冗余", "warn")}<div class="track"><i class="${cfg === "G7" ? "role-service" : "role-model"}" style="width:${Math.max(2, (100 * expTok) / expMax).toFixed(1)}%"></i></div>`
+    ]
+  }));
+  const pairRows = v.配对.map(([label, gain, drop]) => [
+    mono(label),
+    pill("+" + gain, gain > 0 ? "pass" : "na"),
+    pill("−" + drop, drop > 0 ? "fail" : "na")
+  ]);
+
+  const leftCard = box(
+    "Exp 5 · 编号回补防“失忆重查”",
+    `<div class="program-summary">${pill(`G5 68 vs G5b 63 (+${rp.净增})`, "pass")}${pill(`+${rp.救回} 救回 / −${rp.退步} 退步`, "service")}${pill(`${rp.救回中触发回补}/${rp.救回} 救回真实触发回补`, "model")}</div>` +
+      table(["按 G3 轮数", "G3", "G5b 关回补", "G5 开回补"], turnRows) +
+      table(["配置", "总请求", "全量输入 Token", "≥7 轮请求 / 输入", "≥7 轮通过"], costRows) +
+      `<p class="note">关回补后模型在早期订单号/商品上“失忆”反复追问，请求反而从 ${mono("1,109 → 1,228")}、输入暴涨 ${mono("+1.19M")}（${mono("N07")}、${mono("N27")} 呈现 G3 通过 → G5b 失败 → G5 救回）；≥7 轮长对话开启回补较全历史 G3 省输入 ${mono("10.0%")}（${mono("6.58M vs 7.32M")}）。</p>`
+  );
+  const rightCard = box(
+    "Exp 6 · 主动短卡降 98.2% 经验 Token 与诚实负结果",
+    `<div class="program-summary">${pill("经验 Token −98.2%", "service")}${pill("被动目录仅 1/106 翻阅", "warn")}${pill("自建 21 → 22/23", "pass")}</div>` +
+      table(["配置", "送达", "主动触发", "打开正文", "总输入 Token", "经验材料 Token"], expRows) +
+      table(["同题配对差值", "改善（+）", "退步（−）"], pairRows) +
+      `<p class="note">排除自身及同源历史后剩 35 个历史样本（6 类）。主动短卡彻底解决了被动目录 ${mono("229,136")} Token 白占窗口问题，但强状态机 G2 下跨题泛化仍弱于无记忆基线（${mono("65 vs 70/106")}），因此常规服务保留能力但默认关闭。</p>`
+  );
+
+  return panel(
+    "2026-12-03 增量消融：编号回补（Exp 5）与跨会话记忆（Exp 6）",
+    "同一批 106 题全量配对对照（G2/G3/G5 复用冻结记录，G5b/G7p/G7 各运行一次并按统一终评口径判定，exp-token 按 o200k_base 分词）。",
+    table(["配置与策略定位", "全量 106 题通过率", "非冲突 (87)", "τ-bench (50)", "ECom (33)", "自建 (23)"], scoreRows) +
+      `<div class="split" style="margin-top:14px;">${leftCard}${rightCard}</div>`,
+    "increment"
+  );
+}
+
+function programExtras() {
+  const sec = M.increment?.安全补验;
+  if (!sec) return "";
+  const n23Box = box(
+    "N23 · 跨会话记忆安全与冲突撤回（4/4 通过 · 0 模型调用）",
+    table(
+      ["检查项", "保护场景", "实测回执", "判定"],
+      sec.N23.map(([id, scene, detail, ok]) => [mono(id), esc(scene), esc(detail), pill(ok ? "通过" : "未通过", ok ? "pass" : "fail")])
+    )
+  );
+  const syn = sec.合成对照;
+  const synDetails = details(
+    `Exp 1 · 独立检查器合成异常对照（${syn.检出异常数}/${syn.样例数} 检出异常 · 与原程序分别统计）`,
+    `<p class="note">不改动真实服务层，直接在内存事实副本注入篡改并校验检查器非空壳；原 23 项表内 6 个「未运行」服务层 OFF 位置计数增量为 ${mono(syn.原方案OFF增量)}。</p>` +
+      table(
+        ["对应位置", "注入篡改场景", "事实对比"],
+        syn.明细.map(([pos, err, diff]) => [mono(pos), esc(err), mono(diff)])
+      )
+  );
+  return `<div class="stack" style="margin-top:14px;">${n23Box}${synDetails}</div>`;
+}
+
 views.metrics = () => {
   const passedProg = M.program.filter((r) => r.状态 === "通过").length;
   const failedProg = M.program.filter((r) => r.状态 === "未通过").length;
@@ -203,7 +319,7 @@ views.metrics = () => {
       esc(r[5])
     ]
   }));
-  main.innerHTML = `<div class="route-head"><div><p class="ro-eyebrow">冻结批次 · 2026-12-01</p><h1>实验与指标</h1></div>${pill(D.date + " 终评", "service")}</div>${panel(
+  main.innerHTML = `<div class="route-head"><div><p class="ro-eyebrow">冻结批次 · 2026-12-01 + 12-03 增量消融</p><h1>实验与指标</h1></div>${pill(D.date + " 终评 + 12-03 增量", "service")}</div>${panel(
     "六组消融设计",
     "同题、同模型、同业务事实。G2 为最终版，G4、G5、G6 分别与 G3 配对。",
     table(
@@ -222,7 +338,7 @@ views.metrics = () => {
             M.verification.覆盖.同轮产品问题.map((r) => [mono(r.工具), esc(r.匹配规则)])
           )
       )}`
-  )}${panel("整题终评与题集拆分", "12 月 2 日业务终评，整题按目标、授权及过程共同判定。", '<div id="score-board"></div>', "scores")}${panel("服务组织查询的成本", "12 月 1 日冻结成本，比较 G3 与 G6 的客服模型请求和输入 Token。", costsPanel(), "costs")}${panel("工程可靠性程序验收", "独立 23 个程序位置，未运行如实保留在表内。", `<div class="program-summary">${pill(passedProg + " 项通过", "pass")}${pill(failedProg + " 项失败", failedProg ? "fail" : "na")}${pill(unrunProg + " 项隔离对照未运行", "na")}</div>` + table(["位置 / 模块", "条件", "配置", "状态", "逐项核验"], program), "program")}${panel("简历指标溯源", "独立批次、样本与评分方式见各卡片。", historyCards(), "history")}`;
+  )}${panel("整题终评与题集拆分", "12 月 2 日业务终评，整题按目标、授权及过程共同判定。", '<div id="score-board"></div>', "scores")}${memoryExperiment()}${panel("服务组织查询的成本", "12 月 1 日冻结成本，比较 G3 与 G6 的客服模型请求和输入 Token。", costsPanel(), "costs")}${panel("工程可靠性程序验收", "23 个原程序位置（17 项通过，6 项 OFF 对照未运行如实留空）+ N23 4 项记忆安全全通过 + Exp 1 检查器合成对照。", `<div class="program-summary">${pill(passedProg + " 项原程序通过", "pass")}${pill("N23 4/4 通过", "pass")}${pill("检查器 6/6 检出", "service")}${pill(unrunProg + " 项原 OFF 未运行", "na")}</div>` + table(["位置 / 模块", "条件", "配置", "状态", "逐项核验"], program) + programExtras(), "program")}${panel("早期历史专题归档（11 月独立批次）", "为避免与 12 月全量口径混淆，旧批次已默认折叠。", details("展开早期历史专题归档（11 月独立批次，供对照追溯）", historyCards()), "history")}`;
   function draw() {
     document.querySelector("#score-board").innerHTML = scoreBoard();
     bindSegment("分母", (i) => {

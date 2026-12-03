@@ -32,18 +32,18 @@ const tourSteps = [
     tip: "回放签收撤回催件改开企业票，现场点击「确认执行第 2 版」与「模拟顾客改口」，对比右侧业务状态与账本 Diff。"
   },
   {
-    title: "4. 六组消融与 G6 服务查询降本",
-    time: "45 秒",
+    title: "4. 六组消融、Exp 5 编号回补与 Exp 6 记忆对比",
+    time: "60 秒",
     view: "metrics",
-    q: { section: "scores" },
-    tip: "切换「全量 106 题 / 剔除 19 冲突题（87 题 59.8% → 75.9%）」，向下展示 G6 请求 -30.7% 与 4 张独立简历溯源卡。"
+    q: { section: "increment" },
+    tip: "先在 #scores 看全量 106 题（50.9% → 66.0%）与非冲突 87 题（75.9%），再到 #increment 展示 Exp 5 关回补掉分+多耗 1.19M，以及 Exp 6 主动短卡降 98.2% 经验 Token 与默认关闭取舍。"
   },
   {
-    title: "5. 逐题证据排错与诚实工程边界",
+    title: "5. 逐题证据排错与 N18–N24/N23 安全护栏",
     time: "30 秒",
     view: "audit",
     q: { case: "ecom-21", group: "G2" },
-    tip: "用快捷筛选定位翻转题，开启对比组看逐项判定，并说明 ECom-21 人工终评裁定及跨会话记忆默认关闭的取舍。"
+    tip: "用快捷筛选定位翻转题并开启对比组看逐项判定，随后点 #metrics?section=program 说明 17 项基础验收 + N23 4 项记忆冲突撤回全通过。"
   }
 ];
 const tour = { open: false, step: 0 };

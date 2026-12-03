@@ -172,7 +172,11 @@ def collect(batch):
             == paired["共同通过成本"]["客服输入"][label],
             "配对成本异常",
         )
+    increment = read(ROOT / "data/增量实验-20261203/展示成绩.json")
+    require([r[0] for r in increment["业务"]] == ["G3", "G5b", "G5", "G2", "G7p", "G7"], "增量组别不完整")
+    require(len(increment["回补分层"]) == 3 and len(increment["配对"]) == 3, "增量分层或配对不完整")
     metrics = dict(
+        increment=increment,
         conflict=conflict,
         stages=stages,
         matrix=matrix,

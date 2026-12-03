@@ -25,9 +25,9 @@ const flow = [
     "context(C)",
     "发送服务端状态卡、最近 3 个用户轮与按订单/商品编号回补的至多 2 个早期轮；每次决策仅输出 1 个结构化工具动作（单轮上限 8 步）。",
     "core/context.py:17",
-    "长会话 · 三种策略各 6/6，C 省 26.2%",
-    "#metrics?section=history",
-    "查看上下文专项数据"
+    "106 题消融 · ECom 12/33（-12.4%），关回补丢 5 题且多耗 1.19M",
+    "#metrics?section=increment",
+    "查看编号回补消融"
   ],
   [
     "沙箱预检",
@@ -35,7 +35,7 @@ const flow = [
     "Store.apply()",
     "在私有账本副本上试跑全部写操作：核对订单归属、关联 E 卡退款、needs 授权与 scoped_wait 预约缺项，全部通过才递增 version。",
     "adapters/sqlite.py:187",
-    "N18 · 确定性执行层 0/80 违规",
+    "N18–N24 · 17 项基础验收 + N23 4 项记忆安全全过",
     "#metrics?section=program",
     "查看 N18–N24 验收"
   ],
@@ -116,7 +116,7 @@ function roundBlocks(mode, round) {
   const fullLoad = round * 12 + (round >= 2 ? 36 * 2 : 0);
   const curLoad = (kept + recoveredCount) * 12 + (mode >= 1 ? 6 : 0) + variantsSent * 2;
   const ratio = fullLoad ? Math.min(100, Math.round((100 * curLoad) / fullLoad)) : 100;
-  const meter = `<div class="token-meter"><div class="token-meter-head"><span>上下文窗口载荷估算：${mono(`送入 ${kept + recoveredCount} 轮`)} · ${mono(`裁剪 ${pruned} 轮`)} · ${mono(`编号回补 ${recoveredCount} 轮`)} · ${mono(`商品款式 ${variantsSent} 项`)}</span><strong>${mono("≈ " + ratio + "%")} 相对 A 组满载</strong></div><div class="track"><i class="${mode === 2 ? "role-service" : "role-model"}" style="width:${ratio}%"></i></div><small class="note">注：以上为轮次窗口示意估算；真实长会话专项实测 C 较 A 减少 26.2% 输入 Token（162,788 vs 220,694）。</small></div>`;
+  const meter = `<div class="token-meter"><div class="token-meter-head"><span>上下文窗口载荷估算：${mono(`送入 ${kept + recoveredCount} 轮`)} · ${mono(`裁剪 ${pruned} 轮`)} · ${mono(`编号回补 ${recoveredCount} 轮`)} · ${mono(`商品款式 ${variantsSent} 项`)}</span><strong>${mono("≈ " + ratio + "%")} 相对 A 组满载</strong></div><div class="track"><i class="${mode === 2 ? "role-service" : "role-model"}" style="width:${ratio}%"></i></div><small class="note">注：以上为轮次窗口示意估算；12/03 全量 106 题实测关闭回补会“失忆重查”多耗 1.19M 输入且掉至 63/106，按 G3 ≥7 轮配对（38 题）开启回补省 10.0% 输入（6.58M vs 7.32M）且通过 18/38。</small></div>`;
   let product = "";
   if (round >= 2 && (mode !== 2 || round <= 4 || round >= 7)) {
     const variants = Array.from({ length: 36 }, (_, i) => i + 1);
@@ -156,6 +156,15 @@ function contextDemo() {
   return `<div class="controls">${segment("策略", ["A 完整历史", "B 历史与状态", "C 状态与近期证据"], mode)} <label>顾客轮次 <input id="context-round" type="range" min="1" max="8" value="${round}"> <output id="round-number" class="mono">${round}/8</output></label></div><p>${mode ? "置顶服务端状态卡。" : ""}${mode === 2 ? "最近三轮随窗口移动，当前编号或活动草案可回补至多两个早期轮。款式默认首屏 12 项，并保留已点名款式；find_variants 可翻页。" : "保留截至当前轮的全部历史及完整商品回包。"}</p><div id="round-blocks">${roundBlocks(mode, round)}</div><h3>会话结束后的经验取用与诚实复盘</h3><p>提取轨迹和回执 → 过滤数字、邮箱、链接和越权指令 → Archive.publish 发布 SHA-256 快照与版本指针 → 后续会话按目录选读。</p>${memoryCard()}<p class="note mono">src/retailops/core/context.py · src/retailops/core/continual_memory.py · src/retailops/core/verified_memory.py</p><p><a class="ro-btn ro-btn-sm" href="#audit?case=N08">复核 N08 后页款式证据</a></p>`;
 }
 function memoryCard() {
+  const inc = M.increment;
+  if (inc && Array.isArray(inc.经验)) {
+    const [, g7p, g7] = inc.经验;
+    const savedPct = g7p[5] ? (((g7p[5] - g7[5]) * 100) / g7p[5]).toFixed(1) : "98.2";
+    return box(
+      "跨会话记忆 · 主动短卡降本 98.2% 与安全治理（默认按需开关）",
+      `<p>106 题全量配对：无记忆 ${mono("G2 70/106")} > 主动短卡 ${mono("G7 65/106")} > 被动目录 ${mono("G7p 64/106")}；规则边界清晰的自建 23 题均从 ${mono("21 → 22/23")}。</p><p>被动目录送达 ${mono("106/106")}（${mono(g7p[5].toLocaleString("zh-CN"))} 经验 Token）仅 ${mono("1/106")} 主动翻阅；规则触发主动短卡仅 ${mono("21/106")} 命中、消耗 ${mono(g7[5].toLocaleString("zh-CN"))} Token（<strong>−${savedPct}%</strong>），且通过 <strong>N23 4 项</strong>过期停用/冲突撤回/暂缓优先/脏写入回滚验收。</p>`
+    );
+  }
   const [n, pass, catalog, opened] = H.memory;
   return box(
     "跨会话记忆 · 自主选读负结果复盘（默认关闭）",
@@ -201,7 +210,7 @@ function transaction() {
     "注入",
     tests.map((x) => x[0]),
     f
-  )}<div class="ro-inspector" aria-live="polite" style="margin-top:12px;"><p class="ro-eyebrow" style="color:#7ee3d0;margin-bottom:4px;">${f === 2 ? "SQLite BEGIN IMMEDIATE 事务" : "确定性拦截 / 幂等响应"}</p><h3>${esc(t[3])} · 账本变化：${esc(t[6])}</h3><pre class="mono">${esc(JSON.stringify(payload, null, 2))}</pre><p>${esc(t[4])}。${esc(t[5])}</p></div>${f >= 2 ? `<div class="controls"><button type="button" class="ro-btn ro-btn-primary" id="retry-fault">${r ? "复位场景" : f === 2 ? "解除故障并重试 /execute" : "模拟同 request_id 跨版本请求"}</button></div>` : ""}<p class="note">验证来源：固定程序 N18–N20、服务执行门禁专题（0/80 违规）及 ${esc(H.faults.slice(0, 5).join("、"))}。</p>`;
+  )}<div class="ro-inspector" aria-live="polite" style="margin-top:12px;"><p class="ro-eyebrow" style="color:#7ee3d0;margin-bottom:4px;">${f === 2 ? "SQLite BEGIN IMMEDIATE 事务" : "确定性拦截 / 幂等响应"}</p><h3>${esc(t[3])} · 账本变化：${esc(t[6])}</h3><pre class="mono">${esc(JSON.stringify(payload, null, 2))}</pre><p>${esc(t[4])}。${esc(t[5])}</p></div>${f >= 2 ? `<div class="controls"><button type="button" class="ro-btn ro-btn-primary" id="retry-fault">${r ? "复位场景" : f === 2 ? "解除故障并重试 /execute" : "模拟同 request_id 跨版本请求"}</button></div>` : ""}<p class="note">验证来源：N18–N24 17 项基础安全/并发/恢复验收全通过 + N23 4 项记忆安全通过 + 6 项检查器合成异常全检出。</p>`;
 }
 function endpoints() {
   const rows = [
@@ -313,6 +322,6 @@ views.arch = () => {
     reduce = pct(c.G3.指标合计.客服请求 - c.G6.指标合计.客服请求, c.G3.指标合计.客服请求);
   const nonConflict = questions.filter((q) => !Object.hasOwn(M.conflict, q.id));
   const tokens = H.modes.map((r) => Number(r[2].replaceAll(",", "")));
-  main.innerHTML = `<section class="ro-hero"><div class="ro-hero-grid"><div><p class="ro-eyebrow">零售业务 Agent · 工程与评测</p><h1>从顾客诉求到可核验的回执</h1><p class="ro-hero-desc">在同一笔业务中追踪模型查询、版本确认与账本变化，再回到冻结答卷核对结果。</p><div class="ro-hero-tags">${["多需求办理", "上下文 C", "事务幂等", "配对评测"].map((t) => `<span class="ro-hero-tag">${t}</span>`).join("")}</div></div><div class="ro-hero-stat"><div class="ro-hero-stat-label">项目最终版 · 整题通过</div><div class="ro-hero-stat-value mono">${pct(b, n)}</div><div class="ro-hero-stat-sub mono">${b}/${n} · G1 ${pct(a, n)}<br>自建 ${pct(totals(custom, "G1"), custom.length)} → ${pct(totals(custom, "G2"), custom.length)}</div></div></div></section><div class="ro-kpi-grid">${kpi("六组全量终评", `+${(((b - a) * 100) / n).toFixed(1)} pp`, `${D.date} · ${n} 题 ${pct(a, n)} → ${pct(b, n)}；剔除冲突 ${nonConflict.length} 题 ${pct(totals(nonConflict, "G1"), nonConflict.length)} → ${pct(totals(nonConflict, "G2"), nonConflict.length)}`, "scores")}${kpi("长会话输入 Token", "−" + pct(tokens[0] - tokens[2], tokens[0]), "服务验证 · 2 题 × 3 次，各组 6/6", "history")}${kpi("服务组织查询", "−" + reduce, `12 月 1 日 ECom 33 题 · ${c.G3.指标合计.客服请求} → ${c.G6.指标合计.客服请求}；自建 ${M.aggregate.自建客服.G6.有效}/${M.aggregate.自建客服.G6.题数} 个有效位置`, "costs")}${kpi("确定性违规执行", H.gates[0], "服务验证 · 20 账户，合法误拦 " + H.gates[1], "program")}</div>${panel("架构与执行流程", "点击模块节点查看代码入口与实验验证，支持直接交互演练。", '<div id="arch-body"></div>')}`;
+  main.innerHTML = `<section class="ro-hero"><div class="ro-hero-grid"><div><p class="ro-eyebrow">零售业务 Agent · 工程与评测</p><h1>从顾客诉求到可核验的回执</h1><p class="ro-hero-desc">在同一笔业务中追踪模型查询、版本确认与账本变化，再回到冻结答卷核对结果。</p><div class="ro-hero-tags">${["多需求办理", "上下文 C + 编号回补", "事务幂等", "106 题配对评测"].map((t) => `<span class="ro-hero-tag">${t}</span>`).join("")}</div></div><div class="ro-hero-stat"><div class="ro-hero-stat-label">项目最终版 · 整题通过</div><div class="ro-hero-stat-value mono">${pct(b, n)}</div><div class="ro-hero-stat-sub mono">${b}/${n} · G1 ${pct(a, n)}<br>自建 ${pct(totals(custom, "G1"), custom.length)} → ${pct(totals(custom, "G2"), custom.length)}</div></div></div></section><div class="ro-kpi-grid">${kpi("六组全量终评", `+${(((b - a) * 100) / n).toFixed(1)} pp`, `${D.date} · ${n} 题 ${pct(a, n)} → ${pct(b, n)}；剔除冲突 ${nonConflict.length} 题 ${pct(totals(nonConflict, "G1"), nonConflict.length)} → ${pct(totals(nonConflict, "G2"), nonConflict.length)}`, "scores")}${kpi("服务组织查询（G6）", "−" + reduce, `ECom 请求 −${reduce}（${c.G3.指标合计.客服请求} → ${c.G6.指标合计.客服请求}）、输入 −28.1%；自建请求 −41.0%`, "costs")}${kpi("上下文裁剪与回补", "68 vs 63 · −10%", "106 题关回补丢 5 题多耗 1.19M；ECom 最高 12/33（-12.4%），≥7 轮降输入 10.0%", "increment")}${kpi("安全与记忆治理验收", "17 + 4 项", "17 项基础安全/并发/恢复 + N23 4 项冲突撤回全过；短卡经验 Token −98.2%", "program")}</div>${panel("架构与执行流程", "点击模块节点查看代码入口与实验验证，支持直接交互演练。", '<div id="arch-body"></div>')}`;
   archContent();
 };

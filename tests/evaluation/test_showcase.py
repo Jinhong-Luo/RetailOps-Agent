@@ -43,6 +43,19 @@ class ShowcasePublicTests(unittest.TestCase):
                 )
                 self.assertEqual(checks, audit[f"{new['id']}-{group}-R1"])
 
+    def test_incremental_memory_evidence(self):
+        bundle = embedded("RetailOps-Agent-面试展示台.html", "bundle")
+        result = bundle["metrics"]["increment"]
+        self.assertEqual([r[:2] for r in result["业务"]], [
+            ["G3", 65], ["G5b", 63], ["G5", 68], ["G2", 70], ["G7p", 64], ["G7", 65]
+        ])
+        self.assertEqual(result["经验"][1][1:4], [106, 0, 1])
+        self.assertEqual(result["经验"][2][1:4], [21, 21, 0])
+        self.assertEqual(result["配对"][-1][1:], [6, 5])
+        self.assertEqual(result["回补配对"]["救回"], 10)
+        self.assertEqual(len(result["安全补验"]["N23"]), 4)
+        self.assertEqual(result["安全补验"]["合成对照"]["检出异常数"], 6)
+
     def test_public_cases_and_resources(self):
         path = OUTPUT / "RetailOps-Agent-面试展示台.html"
         text = path.read_text(encoding="utf-8")
