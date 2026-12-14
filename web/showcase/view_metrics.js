@@ -249,18 +249,18 @@ function memoryExperiment() {
   ]);
 
   const leftCard = box(
-    "Exp 5 · 编号回补防“失忆重查”",
+    "Exp 5 · 保留近三轮，比较编号回补开关",
     `<div class="program-summary">${pill(`G5 68 vs G5b 63 (+${rp.净增})`, "pass")}${pill(`+${rp.救回} 救回 / −${rp.退步} 退步`, "service")}${pill(`${rp.救回中触发回补}/${rp.救回} 救回真实触发回补`, "model")}</div>` +
       table(["按 G3 轮数", "G3", "G5b 关回补", "G5 开回补"], turnRows) +
       table(["配置", "总请求", "全量输入 Token", "≥7 轮请求 / 输入", "≥7 轮通过"], costRows) +
-      `<p class="note">关回补后模型在早期订单号/商品上“失忆”反复追问，请求反而从 ${mono("1,109 → 1,228")}、输入暴涨 ${mono("+1.19M")}（${mono("N07")}、${mono("N27")} 呈现 G3 通过 → G5b 失败 → G5 救回）；≥7 轮长对话开启回补较全历史 G3 省输入 ${mono("10.0%")}（${mono("6.58M vs 7.32M")}）。</p>`
+      `<p class="note">关闭回补后，客服请求数变化为 ${mono("1,109 → 1,228")}，输入变化为 ${mono("+1.19M")}（${mono("N07")}、${mono("N27")} 呈现 G3 通过 → G5b 失败 → G5 救回）；≥7 轮长对话开启回补较全历史 G3 省输入 ${mono("10.0%")}（${mono("6.58M vs 7.32M")}）。</p>`
   );
   const rightCard = box(
     "Exp 6 · 主动短卡降 98.2% 经验 Token 与诚实负结果",
     `<div class="program-summary">${pill("经验 Token −98.2%", "service")}${pill("被动目录仅 1/106 翻阅", "warn")}${pill("自建 21 → 22/23", "pass")}</div>` +
       table(["配置", "送达", "主动触发", "打开正文", "总输入 Token", "经验材料 Token"], expRows) +
       table(["同题配对差值", "改善（+）", "退步（−）"], pairRows) +
-      `<p class="note">排除自身及同源历史后剩 35 个历史样本（6 类）。主动短卡彻底解决了被动目录 ${mono("229,136")} Token 白占窗口问题，但强状态机 G2 下跨题泛化仍弱于无记忆基线（${mono("65 vs 70/106")}），因此常规服务保留能力但默认关闭。</p>`
+      `<p class="note">排除自身及同源历史后剩 35 个历史样本（6 类）。经验文本从 229,136 降至 4,171 Token，降幅只针对经验部分。短卡组全量通过数仍低于关闭组（${mono("65 vs 70/106")}），因此常规服务保留能力但默认关闭。</p>`
   );
 
   return panel(
@@ -319,7 +319,7 @@ views.metrics = () => {
       esc(r[5])
     ]
   }));
-  main.innerHTML = `<div class="route-head"><div><p class="ro-eyebrow">冻结批次 · 2026-12-01 + 12-03 增量消融</p><h1>实验与指标</h1></div>${pill(D.date + " 终评 + 12-03 增量", "service")}</div>${panel(
+  main.innerHTML = `<div class="route-head"><div><p class="ro-eyebrow">冻结批次 · 2026-12-01 + 12-03 增量消融</p><h1>实验与指标</h1><p class="note">业务终评每题每组一轮。G1 到 G2 改善 24 题，退步 8 题。公开题 45/83 → 49/83，自建题 9/23 → 21/23。<br>G6 在 τ² 中未触发服务查询。ECom 请求下降 30.7%，通过题数从 9 降至 8。自建题成本按 22 个有效位置计算。</p></div>${pill(D.date + " 终评 + 12-03 增量", "service")}</div>${panel(
     "六组消融设计",
     "同题、同模型、同业务事实。G2 为最终版，G4、G5、G6 分别与 G3 配对。",
     table(

@@ -1,5 +1,5 @@
 const loading = new Map();
-let privacyView = false;
+let privacyView = true;
 
 function chunk(suite) {
   if (!D.local) return Promise.reject(Error("公开版仅提供条款编号和判定。"));
@@ -308,6 +308,18 @@ views.workbench = async () => {
       studio.textContent = "该位置的完整回放保存在本地版。";
       return;
     }
+    if (privacyView) {
+      studio.textContent = "本题或当前实验组没有脱敏回放。";
+      const showLocal = document.createElement("button");
+      showLocal.className = "ro-btn ro-btn-sm";
+      showLocal.textContent = "允许显示本地完整记录";
+      showLocal.onclick = () => {
+        privacyView = false;
+        views.workbench();
+      };
+      studio.append(showLocal);
+      return;
+    }
     studio.textContent = "正在读取本题集的冻结轨迹…";
     try {
       const data = await chunk(q.suite);
@@ -508,7 +520,11 @@ views.workbench = async () => {
     if (priv)
       priv.onclick = () => {
         privacyView = !privacyView;
-        go("workbench", { case: caseId, group: focus, mode: mode ? "dual" : "single" });
+        if (privacyView && !["G1", "G2"].includes(requested)) {
+          go("workbench", { case: caseId, group: "G2", mode: mode ? "dual" : "single" });
+        } else {
+          views.workbench();
+        }
       };
     const divBtn = studio.querySelector("#jump-diverge");
     if (divBtn)
