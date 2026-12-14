@@ -8,7 +8,10 @@
 
 [离线演示](docs/interview/index.html) · [完整对照表与实验限制](docs/interview/README.md)
 
-在 GitHub 打开演示文件，点击 **Download raw file** 后双击下载的 HTML。无需启动服务、下载原始数据或配置模型密钥。先看 N13 的发票和加急标记，再看 N11 为什么算出 20 元却没能退款。需要逐轮回放时，可另下载[四视图脱敏版](docs/实验结果/六组全量实验-20261201/RetailOps-Agent-面试展示台.html)。
+在 GitHub 打开演示文件，点击 **Download raw file** 后双击下载的 HTML。无需启动服务、下载原始数据或配置模型密钥。先看 N13 的发票和加急标记，再看 N11 为什么算出 20 元却没能退款。需要逐轮回放时，可另下载[六视图脱敏版](docs/实验结果/六组全量实验-20261201/RetailOps-Agent-面试展示台.html)。
+
+展示台分为系统总览、方案对比、数据集、Agent 执行追踪、顾客体验和实验分析。公开页可核对 106 题的六组成绩，并回放 6 道脱敏代表题的 G1 和 G2 轨迹。ECom 文本题中 33 题正式参评，另有 2 道试跑题不计分。完整原题、逐次模型输入输出、订单及测试账本只保存在本机。
+
 
 ![RetailOps-Agent 离线案例首页](docs/interview/preview.png)
 
@@ -57,8 +60,8 @@ flowchart TD
 | 阅读 G2 的分组开关、办理与预约逻辑 | [六组配置](src/retailops/core/six_groups.py) · [客服处理](src/retailops/core/agent.py) · [订单预约条件](src/retailops/core/booking_waits.py) · [ECom 模拟商铺](scripts/ecom_paired.py) |
 | 查看当批如何运行原生代理及各业务组 | [冻结运行源码](https://github.com/Jinhong-Luo/RetailOps-Agent/tree/87a0330b009a82d67291e50dfe6cd745ca82494c) |
 | 查看业务评价、目标适用性以及正式评分如何复核 | [冻结评分源码](https://github.com/Jinhong-Luo/RetailOps-Agent/tree/094fdccaecf45c4c7edd00cbe0aeaf861a0de341/scripts) |
-| 查看本批业务终评与 ECom-21 的两份人工裁定 | [四视图面试展示台](docs/实验结果/六组全量实验-20261201/RetailOps-Agent-面试展示台.html) · [六组实验报告](docs/实验结果/六组全量实验-20261201/六组实验报告.md) · [离线成绩总览](docs/实验结果/六组全量实验-20261201/六组实验结果.html) · [脱敏逐题分项](docs/实验结果/六组全量实验-20261201/逐题复核.html) |
-| 修改面试展示台、成绩页与逐题证据展示 | [四视图展示台源码](web/showcase/) · [成绩页与复核页源码](web/results/) · [前端设计说明](docs/前端面试展示台改造方案.md) |
+| 查看本批业务终评与 ECom-21 的两份人工裁定 | [六视图面试展示台](docs/实验结果/六组全量实验-20261201/RetailOps-Agent-面试展示台.html) · [六组实验报告](docs/实验结果/六组全量实验-20261201/六组实验报告.md) · [离线成绩总览](docs/实验结果/六组全量实验-20261201/六组实验结果.html) · [脱敏逐题分项](docs/实验结果/六组全量实验-20261201/逐题复核.html) |
+| 修改面试展示台、成绩页与逐题证据展示 | [六视图展示台源码](web/showcase/) · [成绩页与复核页源码](web/results/) · [前端设计说明](docs/前端面试展示台改造方案.md) |
 
 六组结果、逐题复核和本地证据位于 `reports/六组全量实验-20261201/`，两份冻结源码分别位于 `reports/实验源码/六组运行版/` 和 `reports/实验源码/六组评分版/`。
 

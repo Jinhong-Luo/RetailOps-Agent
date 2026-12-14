@@ -192,3 +192,114 @@ def collect(batch):
         operations=OPERATIONS,
     )
     return data, metrics, costs, audit, checks
+
+
+def collect_catalog_sources(batch):
+    """读取构建公开 106 题索引目录所需的元数据文件。"""
+    batch = batch.resolve()
+    read = results.read
+    custom_v2 = read(batch / "RetailOps-Agent 五项消融自建题库v2审阅.json")
+    splits = read(ROOT / "data/splits.json")
+    ecom_plan = read(ROOT / "data/ecom-text-plan.json")
+    sched = read(batch / "RetailOps-Agent 六组全量逐题排期.json")
+    return custom_v2, splits, ecom_plan, sched.get("正式题目", [])
+
+
+def collect_datasets(batch):
+    """构建仅本地完整版使用的完整原始题库与分歧分片（audit_chunks/datasets）。"""
+    import json
+    from zipfile import ZipFile
+
+    batch = batch.resolve()
+    read = results.read
+    custom_v2, splits, ecom_plan, sched_rows = collect_catalog_sources(batch)
+
+    # 1. 从冻结业务评分包读取 106 份参评题源，提取重复政策文本以控制体积。
+    sources = {}
+    policies = {}
+    policy_index = {}
+    with ZipFile(batch / "执行/业务评价第二版/第二版业务评分.zip") as zf:
+        for name in sorted(zf.namelist()):
+            if name.startswith("题源/") and name.endswith(".json"):
+                tid = name[3:-5]
+                doc = json.loads(zf.read(name))
+                pol = doc.get("业务政策")
+                if isinstance(pol, str) and len(pol) > 200:
+                    pid = policy_index.get(pol)
+                    if pid is None:
+                        pid = f"pol_{len(policies) + 1}"
+                        policy_index[pol] = pid
+                        policies[pid] = pol
+                    doc = dict(doc, 业务政策={"$policyRef": pid})
+                sources[tid] = doc
+
+    # 2. 自建题库 31 个完整场景 + 执行通则
+    custom_full = {
+        "题库": custom_v2.get("题库"),
+        "版本": custom_v2.get("版本"),
+        "执行通则": custom_v2.get("执行通则", []),
+        "场景": custom_v2.get("场景", []),
+    }
+
+    # 3. τ²-bench 上游原版 114 题 + 中文区域化 50 题（附关联用户/订单摘要）
+    tau_upstream_raw = read(ROOT / "vendor/tau2-bench/data/tau2/domains/retail/tasks.json")
+    tau_upstream = tau_upstream_raw
+
+    zh_reg = read(ROOT / "vendor/tau2-bench/data/tau2/multilingual/zh/regional/retail.json")
+    zh_users = zh_reg.get("database", {}).get("users", {})
+    zh_orders = zh_reg.get("database", {}).get("orders", {})
+    tau_zh50 = []
+    for t in zh_reg.get("tasks", []):
+        num = str(t["id"]).split("_", 1)[0]
+        feats = splits.get("task_features", {}).get(num, {})
+        rel_users = {}
+        rel_orders = {}
+        for ent in feats.get("entities", []):
+            if ent.startswith("user_id:"):
+                uid = ent.split(":", 1)[1]
+                if uid in zh_users:
+                    rel_users[uid] = zh_users[uid]
+            elif ent.startswith("order_id:"):
+                oid = ent.split(":", 1)[1]
+                if oid in zh_orders:
+                    rel_orders[oid] = zh_orders[oid]
+        # 部分题仅在订单上写出所属账户。没有订单的转人工题按题卡唯一身份核对。
+        for order in rel_orders.values():
+            uid = order["user_id"]
+            rel_users[uid] = zh_users[uid]
+        if not rel_users:
+            card = json.dumps(t["user_scenario"], ensure_ascii=False)
+            candidates = {uid: u for uid, u in zh_users.items()
+                          if all(token and token in card for token in
+                                 [u["name"]["first_name"], u["name"]["last_name"], u["address"]["zip"]])}
+            if len(candidates) == 1:
+                rel_users = candidates
+        tau_zh50.append(
+            {
+                **t,
+                "task_id": f"tau-{num}",
+                "user_scenario": t.get("user_scenario"),
+                "initial_state": t.get("initial_state"),
+                "evaluation_criteria": t.get("evaluation_criteria"),
+                "related_env": {"users": rel_users, "orders": rel_orders},
+            }
+        )
+
+    zh_pol = zh_reg.get("policies", {}).get("policy")
+    if isinstance(zh_pol, str):
+        policies["tau_zh_policy"] = zh_pol
+
+    # 4. 逐题可见分歧摘要与排期映射
+    divergences = read(batch / "执行/汇总/逐题可见分歧.json")
+
+    return {
+        "sources": sources,
+        "policies": policies,
+        "custom": custom_full,
+        "tauUpstream": tau_upstream,
+        "tauZh50": tau_zh50,
+        "splits": splits,
+        "ecomPlan": {k: ecom_plan[k] for k in ("formal", "pilot", "upstream")},
+        "schedule": sched_rows,
+        "divergences": divergences,
+    }

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>RetailOps-Agent · 面试展示台</title>
+    <title>RetailOps-Agent · 工程与评测展示台</title>
     <style>
       @@STYLE@@
       @@LAYOUT@@
@@ -13,29 +13,60 @@
   <body>
     <header class="ro-topbar">
       <div class="ro-wrap ro-topbar-inner">
-        <a class="ro-brand" href="#arch"
-          ><span class="ro-brand-mark">R</span>RetailOps-Agent
-          <span class="ro-brand-sub">面试展示台</span></a
-        >
-        <nav class="ro-tabs" aria-label="展示台视图">
-          <a class="ro-tab" href="#arch">架构与流程</a
-          ><a class="ro-tab" href="#workbench">交互工作台</a
-          ><a class="ro-tab" href="#metrics">实验与指标</a
-          ><a class="ro-tab" href="#audit">逐题复核</a>
-        </nav>
         <div class="ro-topbar-meta">
-          <button type="button" class="ro-btn ro-btn-sm" id="tour-toggle" aria-pressed="false">3 分钟导览</button>
+          <button type="button" class="ro-btn ro-btn-sm" id="nav-collapse" title="折叠或展开左侧导航">☰ 导航</button>
+          <a class="ro-brand" href="#overview"
+            ><span class="ro-brand-mark">R</span>RetailOps-Agent
+            <span class="ro-brand-sub">工程与评测展示台</span></a
+          >
+        </div>
+        <div class="ro-topbar-meta">
+          <label class="note" style="font-size:12.5px;display:inline-flex;align-items:center;gap:6px;">
+            面试导览
+            <select id="tour-mode" aria-label="面试导览模式">
+              <option value="free">自由浏览</option>
+              <option value="fast3">3 分钟快览</option>
+              <option value="tech10">10 分钟技术</option>
+            </select>
+          </label>
+          <button type="button" class="ro-btn ro-btn-sm" id="nav-hide" aria-pressed="false" title="全屏演示时隐藏侧栏">全屏</button>
           <span class="ro-edition-badge" id="edition">@@EDITION@@</span>
         </div>
       </div>
     </header>
-    <aside id="tour-bar" class="ro-wrap tour-bar" hidden aria-label="面试三分钟导览"></aside>
-    <main id="main" class="ro-wrap"></main>
-    <footer class="ro-wrap ro-footer">
-      <strong>RetailOps-Agent</strong
-      ><a href="六组实验结果.html">六组实验结果</a
-      ><a href="逐题复核.html">原版逐题复核</a>
-    </footer>
+    <div class="ro-shell" id="ro-shell">
+      <aside class="ro-sidebar" id="ro-sidebar" aria-label="主导航">
+        <div class="ro-side-group">
+          <div class="ro-side-label">项目认识</div>
+          <a class="ro-side-link" href="#overview" data-route="overview"><span class="ro-side-num">01</span><span class="ro-side-text">系统总览</span></a>
+          <a class="ro-side-link" href="#compare" data-route="compare"><span class="ro-side-num">02</span><span class="ro-side-text">方案对比</span></a>
+        </div>
+        <div class="ro-side-group">
+          <div class="ro-side-label">业务与执行</div>
+          <a class="ro-side-link" href="#datasets" data-route="datasets"><span class="ro-side-num">03</span><span class="ro-side-text">数据集</span></a>
+          <a class="ro-side-link" href="#trace" data-route="trace"><span class="ro-side-num">04</span><span class="ro-side-text">Agent 执行追踪</span></a>
+          <a class="ro-side-link" href="#experience" data-route="experience"><span class="ro-side-num">05</span><span class="ro-side-text">顾客体验</span></a>
+        </div>
+        <div class="ro-side-group">
+          <div class="ro-side-label">实验验证</div>
+          <a class="ro-side-link" href="#analysis" data-route="analysis"><span class="ro-side-num">06</span><span class="ro-side-text">实验分析</span></a>
+        </div>
+        <div class="ro-side-cases" id="side-quick-cases"></div>
+      </aside>
+      <div class="ro-main-col">
+        <aside id="tour-bar" class="tour-bar" hidden aria-label="面试导览条"></aside>
+        <main id="main"></main>
+        <footer class="ro-footer">
+          <strong>RetailOps-Agent</strong>
+          <a href="#overview">01 系统总览</a>
+          <a href="#compare">02 方案对比</a>
+          <a href="#datasets">03 数据集</a>
+          <a href="#trace">04 执行追踪</a>
+          <a href="#experience">05 顾客体验</a>
+          <a href="#analysis">06 实验分析</a>
+        </footer>
+      </div>
+    </div>
     <script id="bundle" type="application/json">
       @@DATA@@
     </script>

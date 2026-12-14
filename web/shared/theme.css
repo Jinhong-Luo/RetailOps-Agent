@@ -6,16 +6,16 @@
 
 :root {
   /* Surfaces */
-  --bg-canvas: #f5f7f6;
+  --bg-canvas: #f6f8fa;
   --bg-surface: #ffffff;
-  --bg-subtle: #f0f4f2;
-  --bg-muted: #e6eeea;
+  --bg-subtle: #f0f4f3;
+  --bg-muted: #e6eeec;
   --bg-dark: #0d1f1e;
   --bg-dark-2: #14302e;
   --bg-dark-card: rgba(255, 255, 255, 0.06);
 
   /* Ink */
-  --ink-primary: #102423;
+  --ink-primary: #172b3a;
   --ink-secondary: #415856;
   --ink-tertiary: #667d7a;
   --ink-on-dark: #f2f8f6;
@@ -26,14 +26,14 @@
   --border-strong: #bacac3;
   --border-dark: rgba(255, 255, 255, 0.12);
 
-  /* Brand & Role Accents (区分 服务端确定性 / 模型推理 / 顾客交互) */
-  --brand: #0b6e5e;
-  --brand-hover: #085649;
+  /* Brand & Role Accents (区分 服务端确定性 / 模型推理 / 顾客交互 / 数据存储 / 原版对照) */
+  --brand: #087f6c;
+  --brand-hover: #066354;
   --brand-soft: #e6f5f1;
   --brand-border: #a7dcd0;
   --brand-glow: #2dd4bf;
 
-  --role-service: #0b6e5e;
+  --role-service: #087f6c;
   --role-service-bg: #e6f5f1;
   --role-service-bd: #a7dcd0;
 
@@ -44,6 +44,18 @@
   --role-customer: #b45309;
   --role-customer-bg: #fef5e6;
   --role-customer-bd: #f5d396;
+
+  --role-storage: #6d28d9;
+  --role-storage-bg: #f5f3ff;
+  --role-storage-bd: #ddd6fe;
+
+  --role-baseline: #475569;
+  --role-baseline-bg: #f1f5f9;
+  --role-baseline-bd: #cbd5e1;
+
+  --role-upstream: #475569;
+  --role-upstream-bg: #f1f5f9;
+  --role-upstream-bd: #cbd5e1;
 
   /* Status Semantics */
   --status-pass: #0b6e5e;
@@ -469,6 +481,21 @@ select {
 .ro-pill-service  { color: var(--role-service);  background: var(--role-service-bg);  border-color: var(--role-service-bd); }
 .ro-pill-model    { color: var(--role-model);    background: var(--role-model-bg);    border-color: var(--role-model-bd); }
 .ro-pill-customer { color: var(--role-customer); background: var(--role-customer-bg); border-color: var(--role-customer-bd); }
+.ro-pill-storage  { color: var(--role-storage);  background: var(--role-storage-bg);  border-color: var(--role-storage-bd); }
+.ro-pill-baseline,
+.ro-pill-upstream { color: var(--role-baseline); background: var(--role-baseline-bg); border-color: var(--role-baseline-bd); }
+
+/* 数据来源四态标识 */
+.prov-badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 620; border: 1px solid transparent; white-space: nowrap; }
+.prov-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.prov-frozen { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
+.prov-frozen .prov-dot { background: #10b981; }
+.prov-rebuilt { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+.prov-rebuilt .prov-dot { background: #3b82f6; }
+.prov-sim { color: #9a5b13; background: #fff7ed; border-color: #fed7aa; }
+.prov-sim .prov-dot { background: #f59e0b; }
+.prov-missing { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
+.prov-missing .prov-dot { background: #94a3b8; }
 
 .ro-btn {
   display: inline-flex;
